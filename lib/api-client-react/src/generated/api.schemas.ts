@@ -177,6 +177,10 @@ export interface Offerwall {
   description?: string | null;
   integrationType: OfferwallIntegrationType;
   iframeUrl?: string | null;
+  apiKey?: string | null;
+  secretKey?: string | null;
+  wallId?: string | null;
+  postbackUrl?: string | null;
   status: boolean;
   featured: boolean;
   category?: string | null;
@@ -217,14 +221,29 @@ export interface CreateOfferwallBody {
   adminNotes?: string;
 }
 
+export type UpdateOfferwallBodyIntegrationType =
+  (typeof UpdateOfferwallBodyIntegrationType)[keyof typeof UpdateOfferwallBodyIntegrationType];
+
+export const UpdateOfferwallBodyIntegrationType = {
+  iframe: "iframe",
+  api: "api",
+  postback: "postback",
+  manual: "manual",
+} as const;
+
 export interface UpdateOfferwallBody {
   name?: string;
   logo?: string;
   description?: string;
-  integrationType?: string;
+  integrationType?: UpdateOfferwallBodyIntegrationType;
   iframeUrl?: string;
+  apiKey?: string;
+  secretKey?: string;
+  wallId?: string;
+  postbackUrl?: string;
   status?: boolean;
   featured?: boolean;
+  category?: string;
   displayPriority?: number;
   geoTargeting?: string[];
   deviceTargeting?: string[];

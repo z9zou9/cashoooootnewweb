@@ -14,13 +14,20 @@ function formatOfferwall(o: any) {
   };
 }
 
+// Strip credentials and admin-only fields for public consumers.
+function formatOfferwallPublic(o: any) {
+  const full = formatOfferwall(o);
+  const { apiKey, secretKey, wallId, postbackUrl, adminNotes, ...safe } = full;
+  return safe;
+}
+
 // GET /offerwalls (public active offerwalls)
 router.get("/", requireAuth, async (req, res) => {
   try {
     const rows = await db.select().from(offerwallsTable)
       .where(eq(offerwallsTable.status, true))
       .orderBy(desc(offerwallsTable.featured), asc(offerwallsTable.displayPriority));
-    res.json(rows.map(formatOfferwall));
+    res.json(rows.map(formatOfferwallPublic));
   } catch (err) {
     req.log.error(err);
     res.status(500).json({ error: "Internal server error" });
@@ -79,9 +86,17 @@ router.patch("/:id", requireAdmin, async (req, res) => {
   try {
     const id = Number(req.params.id);
     const updates: any = { updatedAt: new Date() };
-    const allowed = ["name","logo","description","integrationType","iframeUrl","status","featured","displayPriority","adminNotes","category"];
+    const allowed = ["name","logo","description","integrationType","iframeUrl","apiKey","secretKey","wallId","postbackUrl","status","featured","displayPriority","adminNotes","category"];
+    const nullable = new Set(["logo","description","iframeUrl","apiKey","secretKey","wallId","postbackUrl","adminNotes","category"]);
     for (const key of allowed) {
-      if (req.body[key] !== undefined) updates[key] = req.body[key];
+      if (req.body[key] === undefined) continue;
+      const value = req.body[key];
+      // Allow admins to clear nullable string fields by sending "" or null.
+      if (nullable.has(key) && (value === "" || value === null)) {
+        updates[key] = null;
+      } else {
+        updates[key] = value;
+      }
     }
     if (req.body.geoTargeting) updates.geoTargeting = JSON.stringify(req.body.geoTargeting);
     if (req.body.deviceTargeting) updates.deviceTargeting = JSON.stringify(req.body.deviceTargeting);
