@@ -62,7 +62,7 @@ const Sticker = ({
     <motion.div
       initial={{ scale: 0, rotate: -20 }}
       whileInView={{ scale: 1, rotate: settledRotation }}
-      viewport={{ once: true, amount: 0.15 }}
+      viewport={{ once: true, margin: "0px 0px 200px 0px" }}
       transition={{ type: "spring", stiffness: 200, damping: 15, delay }}
       whileHover={{ scale: 1.1, rotate: hoverRotation }}
       className={`absolute z-10 drop-shadow-2xl ${className ?? ""}`}
@@ -252,7 +252,7 @@ const Hero = () => {
         </motion.div>
 
         <motion.h1
-          initial={{ y: 50, opacity: 0 }}
+          initial={{ y: 20, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
           transition={{ duration: 0.5, delay: 0.1 }}
           className="text-6xl md:text-8xl lg:text-[120px] font-black tracking-tighter leading-[0.9] text-black drop-shadow-sm max-w-5xl"
@@ -373,9 +373,9 @@ const Features = () => {
       <div className="max-w-7xl mx-auto">
         <div className="text-center mb-20">
           <motion.h2
-            initial={{ y: 50, opacity: 0 }}
+            initial={{ y: 20, opacity: 0 }}
             whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, margin: "0px 0px 200px 0px" }}
             className="text-5xl md:text-7xl font-black mb-6 uppercase tracking-tight"
           >
             How you <span className="text-[#FF5A5F]">stack up</span>
@@ -389,10 +389,10 @@ const Features = () => {
           {features.map((feat, i) => (
             <motion.div
               key={i}
-              initial={{ y: 100, opacity: 0 }}
+              initial={{ y: 24, opacity: 0 }}
               whileInView={{ y: 0, opacity: 1 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ duration: 0.5, delay: i * 0.1, type: "spring" }}
+              viewport={{ once: true, margin: "0px 0px 200px 0px" }}
+              transition={{ duration: 0.35, delay: Math.min(i * 0.05, 0.25), type: "spring", stiffness: 260, damping: 24 }}
               whileHover={{ y: -10, scale: 1.02 }}
               className="rounded-[40px] border-4 border-black p-8 relative overflow-hidden group shadow-[12px_12px_0_0_rgba(0,0,0,1)]"
               style={{ backgroundColor: feat.color, color: feat.textColor || "white" }}
@@ -452,9 +452,9 @@ const Streaks = () => {
 
       <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-16 relative z-10">
         <motion.div
-          initial={{ x: -100, opacity: 0 }}
+          initial={{ x: -24, opacity: 0 }}
           whileInView={{ x: 0, opacity: 1 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, margin: "0px 0px 200px 0px" }}
           className="flex-1 relative"
         >
           <div className="w-full aspect-square bg-white rounded-[50px] border-4 border-black shadow-[16px_16px_0_0_rgba(0,0,0,1)] p-12 flex flex-col items-center justify-center text-center">
@@ -489,9 +489,9 @@ const Streaks = () => {
 
         <div className="flex-1">
           <motion.div
-            initial={{ y: 50, opacity: 0 }}
+            initial={{ y: 20, opacity: 0 }}
             whileInView={{ y: 0, opacity: 1 }}
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, margin: "0px 0px 200px 0px" }}
           >
             <div className="inline-block px-4 py-1 bg-black text-white font-black rounded-full mb-6 rotate-2">
               DAILY REWARDS
@@ -545,7 +545,7 @@ const WithdrawalOptions = () => {
         <motion.div
           initial={{ scale: 0.9, opacity: 0 }}
           whileInView={{ scale: 1, opacity: 1 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, margin: "0px 0px 200px 0px" }}
         >
           <h2 className="text-5xl md:text-8xl font-black mb-8 tracking-tighter drop-shadow-[4px_4px_0_black]">
             CASH OUT <br />IN SECONDS
@@ -559,10 +559,10 @@ const WithdrawalOptions = () => {
           {options.map((opt, i) => (
             <motion.div
               key={opt.name}
-              initial={{ y: 50, opacity: 0 }}
+              initial={{ y: 20, opacity: 0 }}
               whileInView={{ y: 0, opacity: 1 }}
-              viewport={{ once: true, amount: 0.15 }}
-              transition={{ delay: i * 0.1, type: "spring" }}
+              viewport={{ once: true, margin: "0px 0px 200px 0px" }}
+              transition={{ duration: 0.35, delay: Math.min(i * 0.05, 0.25), type: "spring", stiffness: 260, damping: 24 }}
               whileHover={{ scale: 1.05, rotate: i % 2 === 0 ? 2 : -2 }}
               className="bg-white text-black p-8 rounded-[30px] border-4 border-black shadow-[8px_8px_0_0_rgba(0,0,0,1)] flex flex-col items-center justify-center gap-4 cursor-pointer"
             >
@@ -578,9 +578,9 @@ const WithdrawalOptions = () => {
         </div>
 
         <motion.div
-          initial={{ y: 50, opacity: 0 }}
+          initial={{ y: 20, opacity: 0 }}
           whileInView={{ y: 0, opacity: 1 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, margin: "0px 0px 200px 0px" }}
           className="mt-20"
         >
           <Link href="/register">
@@ -612,7 +612,7 @@ const LeaderboardSection = () => {
           <motion.div
             initial={{ rotate: -10, scale: 0 }}
             whileInView={{ rotate: 0, scale: 1 }}
-            viewport={{ once: true, amount: 0.15 }}
+            viewport={{ once: true, margin: "0px 0px 200px 0px" }}
             className="inline-block"
           >
             <Trophy size={80} color="#FFD166" fill="#FFD166" className="drop-shadow-[4px_4px_0_black] mb-6" />
@@ -633,10 +633,10 @@ const LeaderboardSection = () => {
             {users.map((user, i) => (
               <motion.div
                 key={i}
-                initial={{ x: -50, opacity: 0 }}
+                initial={{ x: -20, opacity: 0 }}
                 whileInView={{ x: 0, opacity: 1 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ delay: i * 0.1, type: "spring" }}
+                viewport={{ once: true, margin: "0px 0px 200px 0px" }}
+                transition={{ duration: 0.35, delay: Math.min(i * 0.05, 0.25), type: "spring", stiffness: 260, damping: 24 }}
                 whileHover={{ scale: 1.02, backgroundColor: "#f8fafc" }}
                 className="flex items-center p-4 rounded-2xl border-2 border-black transition-colors cursor-default"
                 style={{ backgroundColor: i < 3 ? "white" : "transparent" }}
@@ -699,7 +699,7 @@ const CTA = () => {
         <motion.h2
           initial={{ scale: 0.9, opacity: 0 }}
           whileInView={{ scale: 1, opacity: 1 }}
-          viewport={{ once: true, amount: 0.15 }}
+          viewport={{ once: true, margin: "0px 0px 200px 0px" }}
           className="text-5xl md:text-8xl font-black mb-8 leading-none tracking-tighter"
         >
           READY TO PLAY <br />AND <span className="text-[#00D1B2]">EARN?</span>
