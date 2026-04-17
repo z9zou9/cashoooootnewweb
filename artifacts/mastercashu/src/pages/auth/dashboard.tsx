@@ -8,7 +8,8 @@ import {
   Target,
   Trophy,
   Flame,
-  Zap
+  Zap,
+  Users
 } from "lucide-react";
 import { 
   useGetDashboardSummary, 
