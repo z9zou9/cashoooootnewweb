@@ -92,7 +92,7 @@ function AuthPages({ component: Component }: { component: any }) {
 function Router() {
   return (
     <Switch>
-      <Route path="/" component={() => <PublicRoute component={Home} />} />
+      <Route path="/" component={Home} />
       <Route path="/leaderboard" component={() => <PublicRoute component={Leaderboard} />} />
       <Route path="/login" component={() => <AuthPages component={Login} />} />
       <Route path="/register" component={() => <AuthPages component={Register} />} />
