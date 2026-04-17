@@ -1,49 +1,88 @@
 import { motion } from "framer-motion";
-import { LifeBuoy, MessageSquare, BookOpen } from "lucide-react";
-import { GlassCard } from "@/components/ui/glass-card";
-import { Button } from "@/components/ui/button";
+import { LifeBuoy, MessageSquare, BookOpen, ArrowRight, Sparkles } from "lucide-react";
+import {
+  PopPanel,
+  PopButton,
+  PopBadge,
+  PopHeading,
+  popContainerVariants,
+  popItemVariants,
+} from "@/components/playful/primitives";
 
 export default function Support() {
   return (
-    <div className="space-y-8 pb-8 max-w-4xl mx-auto">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-white flex items-center gap-3">
-          <LifeBuoy className="h-8 w-8 text-emerald-500" /> Help Center
-        </h1>
-        <p className="text-muted-foreground mt-1">Need assistance? We're here to help.</p>
-      </div>
+    <motion.div
+      variants={popContainerVariants}
+      initial="hidden"
+      animate="show"
+      className="space-y-8 pb-8 max-w-4xl mx-auto"
+    >
+      <motion.div variants={popItemVariants}>
+        <PopBadge color="yellow" rotate={-3}>
+          <Sparkles className="h-3 w-3" /> We've got your back
+        </PopBadge>
+        <PopHeading className="text-3xl md:text-4xl flex items-center gap-3 mt-3">
+          <span className="inline-flex w-12 h-12 rounded-2xl bg-[#00D1B2] border-4 border-black items-center justify-center shadow-[4px_4px_0_0_rgba(0,0,0,1)]">
+            <LifeBuoy className="h-6 w-6 text-white" />
+          </span>
+          Help Center
+        </PopHeading>
+        <p className="text-[#1A1A1A]/70 font-semibold mt-2">
+          Need assistance? We're here to help.
+        </p>
+      </motion.div>
 
       <div className="grid md:grid-cols-2 gap-6">
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <GlassCard className="p-8 text-center h-full flex flex-col items-center border-t-4 border-t-emerald-500">
-            <div className="w-16 h-16 rounded-full bg-emerald-500/10 flex items-center justify-center mb-6">
-              <MessageSquare className="h-8 w-8 text-emerald-500" />
+        <motion.div variants={popItemVariants}>
+          <PopPanel
+            color="white"
+            shadow={8}
+            rounded="2xl"
+            className="p-8 text-center h-full flex flex-col items-center"
+            whileHover={{ y: -4, x: -4 }}
+            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+          >
+            <div className="w-16 h-16 rounded-2xl bg-[#00D1B2] border-4 border-black flex items-center justify-center mb-6 shadow-[4px_4px_0_0_rgba(0,0,0,1)]">
+              <MessageSquare className="h-8 w-8 text-white" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">Contact Support</h3>
-            <p className="text-muted-foreground mb-6 flex-1">
-              Having issues with a withdrawal or missing coins from an offer? Open a ticket with our support team.
+            <h3 className="text-xl font-black uppercase tracking-tight text-[#1A1A1A] mb-2">
+              Contact Support
+            </h3>
+            <p className="text-[#1A1A1A]/70 font-semibold mb-6 flex-1">
+              Having issues with a withdrawal or missing coins from an offer? Open a ticket with our
+              support team.
             </p>
-            <Button className="w-full bg-emerald-600 hover:bg-emerald-700 text-white">
-              Open Ticket
-            </Button>
-          </GlassCard>
+            <PopButton color="mint" rounded="2xl" shadow={6} fullWidth>
+              Open Ticket <ArrowRight className="h-4 w-4" />
+            </PopButton>
+          </PopPanel>
         </motion.div>
 
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-          <GlassCard className="p-8 text-center h-full flex flex-col items-center border-t-4 border-t-blue-500">
-            <div className="w-16 h-16 rounded-full bg-blue-500/10 flex items-center justify-center mb-6">
-              <BookOpen className="h-8 w-8 text-blue-500" />
+        <motion.div variants={popItemVariants}>
+          <PopPanel
+            color="white"
+            shadow={8}
+            rounded="2xl"
+            className="p-8 text-center h-full flex flex-col items-center"
+            whileHover={{ y: -4, x: -4 }}
+            transition={{ type: "spring", stiffness: 300, damping: 20 }}
+          >
+            <div className="w-16 h-16 rounded-2xl bg-[#118AB2] border-4 border-black flex items-center justify-center mb-6 shadow-[4px_4px_0_0_rgba(0,0,0,1)]">
+              <BookOpen className="h-8 w-8 text-white" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">Knowledge Base</h3>
-            <p className="text-muted-foreground mb-6 flex-1">
-              Browse our comprehensive guides on how to maximize your earnings and avoid common issues.
+            <h3 className="text-xl font-black uppercase tracking-tight text-[#1A1A1A] mb-2">
+              Knowledge Base
+            </h3>
+            <p className="text-[#1A1A1A]/70 font-semibold mb-6 flex-1">
+              Browse our comprehensive guides on how to maximize your earnings and avoid common
+              issues.
             </p>
-            <Button variant="outline" className="w-full border-blue-500/30 text-blue-400 hover:bg-blue-500/10">
-              Read Guides
-            </Button>
-          </GlassCard>
+            <PopButton color="cobalt" rounded="2xl" shadow={6} fullWidth>
+              Read Guides <ArrowRight className="h-4 w-4" />
+            </PopButton>
+          </PopPanel>
         </motion.div>
       </div>
-    </div>
+    </motion.div>
   );
 }

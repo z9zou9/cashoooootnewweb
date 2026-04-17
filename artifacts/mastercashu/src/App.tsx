@@ -89,13 +89,24 @@ function AuthPages({ component: Component }: { component: any }) {
   );
 }
 
+function BareAuthPages({ component: Component }: { component: any }) {
+  const { isAuthenticated, isLoading } = useAuth();
+  if (isLoading) {
+    return <div className="min-h-screen flex items-center justify-center bg-[#FFFDF7] text-[#1A1A1A]">Loading...</div>;
+  }
+  if (isAuthenticated) {
+    return <Redirect to="/dashboard" />;
+  }
+  return <Component />;
+}
+
 function Router() {
   return (
     <Switch>
       <Route path="/" component={Home} />
-      <Route path="/leaderboard" component={() => <PublicRoute component={Leaderboard} />} />
-      <Route path="/login" component={() => <AuthPages component={Login} />} />
-      <Route path="/register" component={() => <AuthPages component={Register} />} />
+      <Route path="/leaderboard" component={Leaderboard} />
+      <Route path="/login" component={() => <BareAuthPages component={Login} />} />
+      <Route path="/register" component={() => <BareAuthPages component={Register} />} />
 
       {/* Protected User Routes */}
       <Route path="/dashboard" component={() => <ProtectedRoute component={Dashboard} />} />

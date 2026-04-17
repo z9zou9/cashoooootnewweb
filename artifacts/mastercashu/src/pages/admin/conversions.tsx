@@ -1,118 +1,146 @@
 import { useState } from "react";
-import { Activity, Search, Filter } from "lucide-react";
+import { motion } from "framer-motion";
+import { Activity, Search } from "lucide-react";
 import { useListConversions } from "@workspace/api-client-react";
-import { GlassCard } from "@/components/ui/glass-card";
-import { Input } from "@/components/ui/input";
-import { Badge } from "@/components/ui/badge";
-import { Skeleton } from "@/components/ui/skeleton";
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
+  PopPanel,
+  PopInput,
+  PopBadge,
+  PopHeading,
+  popContainerVariants,
+  popItemVariants,
+} from "@/components/playful/primitives";
+
+const STATUS_OPTIONS = [
+  { value: "all", label: "All" },
+  { value: "approved", label: "Approved" },
+  { value: "pending", label: "Pending" },
+  { value: "reversed", label: "Reversed" },
+  { value: "chargeback", label: "Chargeback" },
+];
 
 export default function AdminConversions() {
   const [statusFilter, setStatusFilter] = useState<string>("all");
-  const { data, isLoading } = useListConversions({ page: 1, limit: 50, status: statusFilter === "all" ? undefined : statusFilter }, { query: { enabled: true } });
+  const { data, isLoading } = useListConversions(
+    { page: 1, status: statusFilter === "all" ? undefined : statusFilter },
+    { query: { enabled: true, queryKey: ["admin-conversions", statusFilter] } as any },
+  );
 
   const conversions = data?.conversions || [];
 
+  const statusColor = (s: string) => {
+    if (s === "approved") return "mint" as const;
+    if (s === "pending") return "yellow" as const;
+    return "coral" as const;
+  };
+
   return (
-    <div className="space-y-8 pb-8 max-w-6xl mx-auto">
-      <div>
-        <h1 className="text-3xl font-bold tracking-tight text-white flex items-center gap-3">
-          <Activity className="h-8 w-8 text-primary" /> Conversions
-        </h1>
-        <p className="text-muted-foreground mt-1">Monitor real-time offerwall completions and tracking logs.</p>
-      </div>
+    <motion.div
+      variants={popContainerVariants}
+      initial="hidden"
+      animate="show"
+      className="space-y-8 pb-8 max-w-6xl mx-auto"
+    >
+      <motion.div variants={popItemVariants}>
+        <PopHeading className="text-3xl md:text-4xl flex items-center gap-3" accent="Tracking">
+          <Activity className="h-9 w-9 text-[#FF5A5F]" /> Conversions
+        </PopHeading>
+        <p className="text-[#1A1A1A]/70 font-semibold mt-2">
+          Monitor real-time offerwall completions and tracking logs.
+        </p>
+      </motion.div>
 
-      <GlassCard className="p-6">
-        <div className="flex flex-col md:flex-row gap-4 mb-6">
-          <div className="relative flex-1 max-w-md">
-            <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
-            <Input 
-              placeholder="Search by user or offer..." 
-              className="pl-9 bg-background/50 border-white/10"
-            />
+      <motion.div variants={popItemVariants}>
+        <PopPanel color="white" shadow={8} rounded="2xl" className="p-6">
+          <div className="flex flex-col md:flex-row gap-4 mb-6">
+            <div className="relative flex-1 max-w-md">
+              <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-[#1A1A1A]/60 z-10" />
+              <PopInput placeholder="Search by user or offer..." className="pl-12" />
+            </div>
+            <div className="flex flex-wrap gap-2">
+              {STATUS_OPTIONS.map((opt) => (
+                <button
+                  key={opt.value}
+                  onClick={() => setStatusFilter(opt.value)}
+                  className={`border-[3px] border-black rounded-full px-4 py-2 text-xs font-black uppercase tracking-wide transition-all shadow-[3px_3px_0_0_rgba(0,0,0,1)] hover:-translate-y-0.5 ${
+                    statusFilter === opt.value ? "bg-[#FF5A5F] text-white" : "bg-white text-[#1A1A1A]"
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="w-full md:w-48">
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
-              <SelectTrigger className="bg-background/50 border-white/10">
-                <SelectValue placeholder="Filter status" />
-              </SelectTrigger>
-              <SelectContent className="bg-background border-white/10">
-                <SelectItem value="all">All</SelectItem>
-                <SelectItem value="approved">Approved</SelectItem>
-                <SelectItem value="pending">Pending</SelectItem>
-                <SelectItem value="reversed">Reversed</SelectItem>
-                <SelectItem value="chargeback">Chargeback</SelectItem>
-              </SelectContent>
-            </Select>
-          </div>
-        </div>
 
-        {isLoading ? (
-          <div className="space-y-4">
-            {[1, 2, 3, 4, 5].map(i => <Skeleton key={i} className="h-16 w-full bg-white/5 rounded-lg" />)}
-          </div>
-        ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm text-left">
-              <thead className="text-xs text-muted-foreground uppercase bg-white/5 border-b border-white/5">
-                <tr>
-                  <th className="px-4 py-4 font-medium">User</th>
-                  <th className="px-4 py-4 font-medium">Offerwall / Offer</th>
-                  <th className="px-4 py-4 font-medium">Reward</th>
-                  <th className="px-4 py-4 font-medium">USD Value</th>
-                  <th className="px-4 py-4 font-medium">Date</th>
-                  <th className="px-4 py-4 font-medium text-right">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {conversions.map((c) => (
-                  <tr key={c.id} className="border-b border-white/5 hover:bg-white/5">
-                    <td className="px-4 py-4">
-                      <div className="font-medium text-white">{c.username}</div>
-                      <div className="text-xs text-muted-foreground">ID: {c.userId}</div>
-                    </td>
-                    <td className="px-4 py-4">
-                      <div className="font-medium">{c.offerwallName}</div>
-                      {c.offerId && <div className="text-xs text-muted-foreground truncate max-w-[150px]">Ref: {c.offerId}</div>}
-                    </td>
-                    <td className="px-4 py-4 font-mono font-bold text-emerald-400">
-                      +{c.coinsAwarded.toLocaleString()}
-                    </td>
-                    <td className="px-4 py-4 font-mono text-muted-foreground">
-                      ${c.usdValue.toFixed(4)}
-                    </td>
-                    <td className="px-4 py-4 text-muted-foreground text-xs">
-                      {new Date(c.createdAt).toLocaleString()}
-                    </td>
-                    <td className="px-4 py-4 text-right">
-                      <Badge variant="outline" className={`
-                        ${c.status === 'approved' ? 'border-emerald-500/30 text-emerald-400' : 
-                          c.status === 'pending' ? 'border-amber-500/30 text-amber-400' : 
-                          'border-rose-500/30 text-rose-400'}
-                      `}>
-                        {c.status}
-                      </Badge>
-                    </td>
-                  </tr>
-                ))}
-                {conversions.length === 0 && (
+          {isLoading ? (
+            <div className="space-y-3">
+              {[1, 2, 3, 4, 5].map((i) => (
+                <div
+                  key={i}
+                  className="h-16 w-full rounded-xl bg-[#FFFDF7] border-4 border-black animate-pulse"
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="overflow-x-auto border-4 border-black rounded-xl">
+              <table className="w-full text-sm text-left">
+                <thead className="text-xs uppercase bg-[#1A1A1A] text-white">
                   <tr>
-                    <td colSpan={6} className="px-4 py-8 text-center text-muted-foreground">
-                      No conversions found.
-                    </td>
+                    <th className="px-4 py-4 font-black tracking-wide">User</th>
+                    <th className="px-4 py-4 font-black tracking-wide">Offerwall / Offer</th>
+                    <th className="px-4 py-4 font-black tracking-wide">Reward</th>
+                    <th className="px-4 py-4 font-black tracking-wide">USD Value</th>
+                    <th className="px-4 py-4 font-black tracking-wide">Date</th>
+                    <th className="px-4 py-4 font-black tracking-wide text-right">Status</th>
                   </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </GlassCard>
-    </div>
+                </thead>
+                <tbody>
+                  {conversions.map((c, idx) => (
+                    <tr
+                      key={c.id}
+                      className={`border-t-2 border-black hover:bg-[#FF5A5F]/15 transition-colors ${
+                        idx % 2 === 0 ? "bg-[#FFFDF7]" : "bg-white"
+                      }`}
+                    >
+                      <td className="px-4 py-4">
+                        <div className="font-bold text-[#1A1A1A]">{c.username}</div>
+                        <div className="text-xs text-[#1A1A1A]/60 font-medium">ID: {c.userId}</div>
+                      </td>
+                      <td className="px-4 py-4">
+                        <div className="font-bold">{c.offerwallName}</div>
+                        {c.offerId && (
+                          <div className="text-xs text-[#1A1A1A]/60 truncate max-w-[150px] font-medium">
+                            Ref: {c.offerId}
+                          </div>
+                        )}
+                      </td>
+                      <td className="px-4 py-4 font-mono font-black text-[#00D1B2]">
+                        +{c.coinsAwarded.toLocaleString()}
+                      </td>
+                      <td className="px-4 py-4 font-mono font-bold text-[#1A1A1A]/70">
+                        ${c.usdValue.toFixed(4)}
+                      </td>
+                      <td className="px-4 py-4 text-[#1A1A1A]/70 font-semibold text-xs">
+                        {new Date(c.createdAt).toLocaleString()}
+                      </td>
+                      <td className="px-4 py-4 text-right">
+                        <PopBadge color={statusColor(c.status)}>{c.status}</PopBadge>
+                      </td>
+                    </tr>
+                  ))}
+                  {conversions.length === 0 && (
+                    <tr>
+                      <td colSpan={6} className="px-4 py-8 text-center text-[#1A1A1A]/60 font-bold bg-[#FFFDF7]">
+                        No conversions found.
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </PopPanel>
+      </motion.div>
+    </motion.div>
   );
 }
