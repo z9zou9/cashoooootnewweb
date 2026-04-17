@@ -3,20 +3,40 @@ info:
   # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: MasterCashu Reward Platform API
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: auth
+    description: Authentication operations
+  - name: users
+    description: User management
+  - name: wallet
+    description: Wallet and transactions
+  - name: offerwalls
+    description: Offerwall providers
+  - name: withdrawals
+    description: Withdrawal requests
+  - name: referrals
+    description: Referral system
+  - name: leaderboard
+    description: Leaderboard
+  - name: gamification
+    description: Gamification features
+  - name: admin
+    description: Admin panel operations
+  - name: dashboard
+    description: Dashboard summaries
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +44,680 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  # AUTH
+  /auth/register:
+    post:
+      operationId: register
+      tags: [auth]
+      summary: Register a new user
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RegisterBody"
+      responses:
+        "201":
+          description: Registered
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "400":
+          description: Bad request
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/login:
+    post:
+      operationId: login
+      tags: [auth]
+      summary: Login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/LoginBody"
+      responses:
+        "200":
+          description: Logged in
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AuthResponse"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  /auth/logout:
+    post:
+      operationId: logout
+      tags: [auth]
+      summary: Logout
+      responses:
+        "200":
+          description: Logged out
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /auth/me:
+    get:
+      operationId: getMe
+      tags: [auth]
+      summary: Get current user
+      responses:
+        "200":
+          description: Current user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+        "401":
+          description: Unauthorized
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ErrorResponse"
+
+  # USERS
+  /users:
+    get:
+      operationId: listUsers
+      tags: [users]
+      summary: List all users (admin)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: search
+          in: query
+          schema:
+            type: string
+        - name: status
+          in: query
+          schema:
+            type: string
+            enum: [active, banned, suspended]
+      responses:
+        "200":
+          description: Users list
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserListResponse"
+
+  /users/{id}:
+    get:
+      operationId: getUser
+      tags: [users]
+      summary: Get user by ID
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: User
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserDetail"
+    patch:
+      operationId: updateUser
+      tags: [users]
+      summary: Update user (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateUserBody"
+      responses:
+        "200":
+          description: Updated user
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  /users/profile:
+    patch:
+      operationId: updateProfile
+      tags: [users]
+      summary: Update own profile
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateProfileBody"
+      responses:
+        "200":
+          description: Updated profile
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/User"
+
+  # WALLET
+  /wallet:
+    get:
+      operationId: getWallet
+      tags: [wallet]
+      summary: Get current user wallet
+      responses:
+        "200":
+          description: Wallet info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Wallet"
+
+  /wallet/transactions:
+    get:
+      operationId: listTransactions
+      tags: [wallet]
+      summary: List transactions
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: limit
+          in: query
+          schema:
+            type: integer
+            default: 20
+        - name: type
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Transactions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TransactionListResponse"
+
+  # OFFERWALLS
+  /offerwalls:
+    get:
+      operationId: listOfferwalls
+      tags: [offerwalls]
+      summary: List active offerwall providers
+      responses:
+        "200":
+          description: Offerwalls
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Offerwall"
+
+  /offerwalls/admin:
+    get:
+      operationId: listOfferwallsAdmin
+      tags: [offerwalls]
+      summary: List all offerwall providers (admin)
+      responses:
+        "200":
+          description: All offerwalls
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Offerwall"
+    post:
+      operationId: createOfferwall
+      tags: [offerwalls]
+      summary: Create offerwall provider (admin)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateOfferwallBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offerwall"
+
+  /offerwalls/{id}:
+    patch:
+      operationId: updateOfferwall
+      tags: [offerwalls]
+      summary: Update offerwall (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/UpdateOfferwallBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Offerwall"
+    delete:
+      operationId: deleteOfferwall
+      tags: [offerwalls]
+      summary: Delete offerwall (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Deleted
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  # WITHDRAWALS
+  /withdrawals:
+    get:
+      operationId: listWithdrawals
+      tags: [withdrawals]
+      summary: List user withdrawals
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Withdrawals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WithdrawalListResponse"
+    post:
+      operationId: createWithdrawal
+      tags: [withdrawals]
+      summary: Submit withdrawal request
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreateWithdrawalBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Withdrawal"
+
+  /withdrawals/admin:
+    get:
+      operationId: listWithdrawalsAdmin
+      tags: [withdrawals]
+      summary: List all withdrawals (admin)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Withdrawals
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WithdrawalListResponse"
+
+  /withdrawals/{id}/review:
+    patch:
+      operationId: reviewWithdrawal
+      tags: [withdrawals]
+      summary: Approve or reject withdrawal (admin)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewWithdrawalBody"
+      responses:
+        "200":
+          description: Updated
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Withdrawal"
+
+  # REFERRALS
+  /referrals:
+    get:
+      operationId: getReferrals
+      tags: [referrals]
+      summary: Get referral info for current user
+      responses:
+        "200":
+          description: Referral info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReferralInfo"
+
+  # LEADERBOARD
+  /leaderboard:
+    get:
+      operationId: getLeaderboard
+      tags: [leaderboard]
+      summary: Get leaderboard
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [daily, weekly, monthly, alltime]
+            default: weekly
+      responses:
+        "200":
+          description: Leaderboard
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LeaderboardEntry"
+
+  # GAMIFICATION
+  /gamification/streak:
+    get:
+      operationId: getStreak
+      tags: [gamification]
+      summary: Get user streak info
+      responses:
+        "200":
+          description: Streak info
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/StreakInfo"
+
+  /gamification/checkin:
+    post:
+      operationId: dailyCheckin
+      tags: [gamification]
+      summary: Perform daily check-in
+      responses:
+        "200":
+          description: Check-in result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CheckinResponse"
+
+  /gamification/badges:
+    get:
+      operationId: getBadges
+      tags: [gamification]
+      summary: Get user badges
+      responses:
+        "200":
+          description: Badges
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Badge"
+
+  # DASHBOARD SUMMARY (wow endpoints)
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [dashboard]
+      summary: Get user dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+
+  /dashboard/activity:
+    get:
+      operationId: getRecentActivity
+      tags: [dashboard]
+      summary: Get recent activity feed
+      responses:
+        "200":
+          description: Activity feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ActivityItem"
+
+  # ADMIN PANEL
+  /admin/stats:
+    get:
+      operationId: getAdminStats
+      tags: [admin]
+      summary: Get admin overview stats
+      responses:
+        "200":
+          description: Admin stats
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/AdminStats"
+
+  /admin/revenue-chart:
+    get:
+      operationId: getRevenueChart
+      tags: [admin]
+      summary: Get revenue chart data
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d]
+            default: 30d
+      responses:
+        "200":
+          description: Revenue chart
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChartDataPoint"
+
+  /admin/user-growth:
+    get:
+      operationId: getUserGrowthChart
+      tags: [admin]
+      summary: Get user growth chart data
+      parameters:
+        - name: period
+          in: query
+          schema:
+            type: string
+            enum: [7d, 30d, 90d]
+            default: 30d
+      responses:
+        "200":
+          description: User growth chart
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/ChartDataPoint"
+
+  /admin/conversions:
+    get:
+      operationId: listConversions
+      tags: [admin]
+      summary: List conversion logs (admin)
+      parameters:
+        - name: page
+          in: query
+          schema:
+            type: integer
+            default: 1
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Conversions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ConversionListResponse"
+
+  /admin/notifications:
+    post:
+      operationId: sendNotification
+      tags: [admin]
+      summary: Send platform notification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/SendNotificationBody"
+      responses:
+        "201":
+          description: Sent
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/SuccessResponse"
+
+  /admin/promo-codes:
+    get:
+      operationId: listPromoCodes
+      tags: [admin]
+      summary: List promo codes
+      responses:
+        "200":
+          description: Promo codes
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/PromoCode"
+    post:
+      operationId: createPromoCode
+      tags: [admin]
+      summary: Create promo code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/CreatePromoCodeBody"
+      responses:
+        "201":
+          description: Created
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/PromoCode"
+
+  /promo-codes/redeem:
+    post:
+      operationId: redeemPromoCode
+      tags: [admin]
+      summary: Redeem a promo code
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/RedeemPromoCodeBody"
+      responses:
+        "200":
+          description: Redeemed
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/RedeemPromoCodeResponse"
+
+  /notifications:
+    get:
+      operationId: listNotifications
+      tags: [users]
+      summary: Get user notifications
+      responses:
+        "200":
+          description: Notifications
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Notification"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +728,931 @@ components:
       required:
         - status
 
+    ErrorResponse:
+      type: object
+      properties:
+        error:
+          type: string
+        message:
+          type: string
+      required:
+        - error
+
+    SuccessResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        message:
+          type: string
+      required:
+        - success
+
+    # AUTH
+    RegisterBody:
+      type: object
+      properties:
+        username:
+          type: string
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+        referralCode:
+          type: string
+      required:
+        - username
+        - email
+        - password
+
+    LoginBody:
+      type: object
+      properties:
+        email:
+          type: string
+          format: email
+        password:
+          type: string
+      required:
+        - email
+        - password
+
+    AuthResponse:
+      type: object
+      properties:
+        user:
+          $ref: "#/components/schemas/User"
+        token:
+          type: string
+      required:
+        - user
+
+    # USER
+    User:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+        role:
+          type: string
+          enum: [user, admin]
+        status:
+          type: string
+          enum: [active, banned, suspended]
+        referralCode:
+          type: string
+        coinBalance:
+          type: number
+        usdBalance:
+          type: number
+        level:
+          type: integer
+        xp:
+          type: integer
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - username
+        - email
+        - role
+        - status
+        - referralCode
+        - coinBalance
+        - usdBalance
+        - level
+        - xp
+        - createdAt
+
+    UserDetail:
+      allOf:
+        - $ref: "#/components/schemas/User"
+        - type: object
+          properties:
+            totalEarned:
+              type: number
+            totalWithdrawn:
+              type: number
+            referralCount:
+              type: integer
+            referralEarnings:
+              type: number
+            streak:
+              type: integer
+            lastLoginAt:
+              type: string
+              format: date-time
+              nullable: true
+
+    UserListResponse:
+      type: object
+      properties:
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/User"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - users
+        - total
+        - page
+        - limit
+
+    UpdateUserBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [active, banned, suspended]
+        role:
+          type: string
+          enum: [user, admin]
+        coinBalance:
+          type: number
+        adminNote:
+          type: string
+
+    UpdateProfileBody:
+      type: object
+      properties:
+        username:
+          type: string
+        country:
+          type: string
+        language:
+          type: string
+        avatar:
+          type: string
+
+    # WALLET
+    Wallet:
+      type: object
+      properties:
+        coinBalance:
+          type: number
+        usdBalance:
+          type: number
+        pendingEarnings:
+          type: number
+        totalEarned:
+          type: number
+        totalWithdrawn:
+          type: number
+      required:
+        - coinBalance
+        - usdBalance
+        - pendingEarnings
+        - totalEarned
+        - totalWithdrawn
+
+    Transaction:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [earn, withdrawal, bonus, referral, adjustment]
+        amount:
+          type: number
+        coinAmount:
+          type: number
+        description:
+          type: string
+        status:
+          type: string
+          enum: [pending, completed, rejected]
+        source:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - type
+        - amount
+        - coinAmount
+        - description
+        - status
+        - createdAt
+
+    TransactionListResponse:
+      type: object
+      properties:
+        transactions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Transaction"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - transactions
+        - total
+        - page
+        - limit
+
+    # OFFERWALL
+    Offerwall:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        logo:
+          type: string
+          nullable: true
+        description:
+          type: string
+          nullable: true
+        integrationType:
+          type: string
+          enum: [iframe, api, postback, manual]
+        iframeUrl:
+          type: string
+          nullable: true
+        status:
+          type: boolean
+        featured:
+          type: boolean
+        category:
+          type: string
+          nullable: true
+        displayPriority:
+          type: integer
+        geoTargeting:
+          type: array
+          items:
+            type: string
+        deviceTargeting:
+          type: array
+          items:
+            type: string
+        totalConversions:
+          type: integer
+        totalRevenue:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - name
+        - integrationType
+        - status
+        - featured
+        - displayPriority
+        - geoTargeting
+        - deviceTargeting
+        - totalConversions
+        - totalRevenue
+        - createdAt
+
+    CreateOfferwallBody:
+      type: object
+      properties:
+        name:
+          type: string
+        logo:
+          type: string
+        description:
+          type: string
+        integrationType:
+          type: string
+          enum: [iframe, api, postback, manual]
+        iframeUrl:
+          type: string
+        apiKey:
+          type: string
+        secretKey:
+          type: string
+        wallId:
+          type: string
+        postbackUrl:
+          type: string
+        status:
+          type: boolean
+        featured:
+          type: boolean
+        category:
+          type: string
+        displayPriority:
+          type: integer
+        geoTargeting:
+          type: array
+          items:
+            type: string
+        deviceTargeting:
+          type: array
+          items:
+            type: string
+        adminNotes:
+          type: string
+      required:
+        - name
+        - integrationType
+
+    UpdateOfferwallBody:
+      type: object
+      properties:
+        name:
+          type: string
+        logo:
+          type: string
+        description:
+          type: string
+        integrationType:
+          type: string
+        iframeUrl:
+          type: string
+        status:
+          type: boolean
+        featured:
+          type: boolean
+        displayPriority:
+          type: integer
+        geoTargeting:
+          type: array
+          items:
+            type: string
+        deviceTargeting:
+          type: array
+          items:
+            type: string
+        adminNotes:
+          type: string
+
+    # WITHDRAWAL
+    Withdrawal:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type: string
+        amount:
+          type: number
+        coinAmount:
+          type: number
+        payoutMethod:
+          type: string
+        payoutAccount:
+          type: string
+        status:
+          type: string
+          enum: [pending, approved, rejected, processing]
+        adminNote:
+          type: string
+          nullable: true
+        userNote:
+          type: string
+          nullable: true
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - username
+        - amount
+        - coinAmount
+        - payoutMethod
+        - payoutAccount
+        - status
+        - createdAt
+        - updatedAt
+
+    CreateWithdrawalBody:
+      type: object
+      properties:
+        amount:
+          type: number
+        payoutMethod:
+          type: string
+        payoutAccount:
+          type: string
+        userNote:
+          type: string
+      required:
+        - amount
+        - payoutMethod
+        - payoutAccount
+
+    ReviewWithdrawalBody:
+      type: object
+      properties:
+        status:
+          type: string
+          enum: [approved, rejected]
+        adminNote:
+          type: string
+      required:
+        - status
+
+    WithdrawalListResponse:
+      type: object
+      properties:
+        withdrawals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Withdrawal"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - withdrawals
+        - total
+        - page
+        - limit
+
+    # REFERRALS
+    ReferralInfo:
+      type: object
+      properties:
+        referralCode:
+          type: string
+        referralLink:
+          type: string
+        totalReferrals:
+          type: integer
+        totalEarnings:
+          type: number
+        commissionRate:
+          type: number
+        referrals:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReferralUser"
+      required:
+        - referralCode
+        - referralLink
+        - totalReferrals
+        - totalEarnings
+        - commissionRate
+        - referrals
+
+    ReferralUser:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        joinedAt:
+          type: string
+          format: date-time
+        earnings:
+          type: number
+        status:
+          type: string
+      required:
+        - id
+        - username
+        - joinedAt
+        - earnings
+        - status
+
+    # LEADERBOARD
+    LeaderboardEntry:
+      type: object
+      properties:
+        rank:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+        totalEarned:
+          type: number
+        coinBalance:
+          type: number
+        level:
+          type: integer
+      required:
+        - rank
+        - userId
+        - username
+        - totalEarned
+        - coinBalance
+        - level
+
+    # GAMIFICATION
+    StreakInfo:
+      type: object
+      properties:
+        currentStreak:
+          type: integer
+        longestStreak:
+          type: integer
+        lastCheckinAt:
+          type: string
+          format: date-time
+          nullable: true
+        canCheckinToday:
+          type: boolean
+        streakRewards:
+          type: array
+          items:
+            $ref: "#/components/schemas/StreakReward"
+      required:
+        - currentStreak
+        - longestStreak
+        - canCheckinToday
+        - streakRewards
+
+    StreakReward:
+      type: object
+      properties:
+        day:
+          type: integer
+        coins:
+          type: number
+        claimed:
+          type: boolean
+      required:
+        - day
+        - coins
+        - claimed
+
+    CheckinResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        coinsEarned:
+          type: number
+        newStreak:
+          type: integer
+        message:
+          type: string
+      required:
+        - success
+        - coinsEarned
+        - newStreak
+        - message
+
+    Badge:
+      type: object
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        description:
+          type: string
+        icon:
+          type: string
+        earned:
+          type: boolean
+        earnedAt:
+          type: string
+          format: date-time
+          nullable: true
+      required:
+        - id
+        - name
+        - description
+        - icon
+        - earned
+
+    # DASHBOARD
+    DashboardSummary:
+      type: object
+      properties:
+        coinBalance:
+          type: number
+        usdBalance:
+          type: number
+        pendingEarnings:
+          type: number
+        totalEarned:
+          type: number
+        totalWithdrawn:
+          type: number
+        streak:
+          type: integer
+        level:
+          type: integer
+        xp:
+          type: integer
+        xpToNext:
+          type: integer
+        rank:
+          type: integer
+        referralCount:
+          type: integer
+        todayEarned:
+          type: number
+        weekEarned:
+          type: number
+        canCheckinToday:
+          type: boolean
+        badgeCount:
+          type: integer
+      required:
+        - coinBalance
+        - usdBalance
+        - pendingEarnings
+        - totalEarned
+        - totalWithdrawn
+        - streak
+        - level
+        - xp
+        - xpToNext
+        - rank
+        - referralCount
+        - todayEarned
+        - weekEarned
+        - canCheckinToday
+        - badgeCount
+
+    ActivityItem:
+      type: object
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+        description:
+          type: string
+        amount:
+          type: number
+        coinAmount:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - type
+        - description
+        - amount
+        - coinAmount
+        - createdAt
+
+    # ADMIN
+    AdminStats:
+      type: object
+      properties:
+        totalUsers:
+          type: integer
+        activeUsers:
+          type: integer
+        newUsersToday:
+          type: integer
+        totalRevenue:
+          type: number
+        revenueToday:
+          type: number
+        pendingWithdrawals:
+          type: integer
+        pendingWithdrawalsAmount:
+          type: number
+        approvedWithdrawalsTotal:
+          type: number
+        totalConversions:
+          type: integer
+        conversionRate:
+          type: number
+        fraudAlerts:
+          type: integer
+        activeOfferwalls:
+          type: integer
+      required:
+        - totalUsers
+        - activeUsers
+        - newUsersToday
+        - totalRevenue
+        - revenueToday
+        - pendingWithdrawals
+        - pendingWithdrawalsAmount
+        - approvedWithdrawalsTotal
+        - totalConversions
+        - conversionRate
+        - fraudAlerts
+        - activeOfferwalls
+
+    ChartDataPoint:
+      type: object
+      properties:
+        date:
+          type: string
+        value:
+          type: number
+        label:
+          type: string
+          nullable: true
+      required:
+        - date
+        - value
+
+    Conversion:
+      type: object
+      properties:
+        id:
+          type: integer
+        userId:
+          type: integer
+        username:
+          type: string
+        offerwallId:
+          type: integer
+        offerwallName:
+          type: string
+        offerId:
+          type: string
+          nullable: true
+        coinsAwarded:
+          type: number
+        usdValue:
+          type: number
+        status:
+          type: string
+          enum: [pending, approved, reversed, chargeback]
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - userId
+        - username
+        - offerwallId
+        - offerwallName
+        - coinsAwarded
+        - usdValue
+        - status
+        - createdAt
+
+    ConversionListResponse:
+      type: object
+      properties:
+        conversions:
+          type: array
+          items:
+            $ref: "#/components/schemas/Conversion"
+        total:
+          type: integer
+        page:
+          type: integer
+        limit:
+          type: integer
+      required:
+        - conversions
+        - total
+        - page
+        - limit
+
+    SendNotificationBody:
+      type: object
+      properties:
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+          enum: [info, success, warning, announcement]
+        targetAll:
+          type: boolean
+        targetUserIds:
+          type: array
+          items:
+            type: integer
+      required:
+        - title
+        - message
+
+    PromoCode:
+      type: object
+      properties:
+        id:
+          type: integer
+        code:
+          type: string
+        rewardCoins:
+          type: number
+        rewardType:
+          type: string
+        maxUses:
+          type: integer
+        usedCount:
+          type: integer
+        expiresAt:
+          type: string
+          format: date-time
+          nullable: true
+        active:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - code
+        - rewardCoins
+        - rewardType
+        - maxUses
+        - usedCount
+        - active
+        - createdAt
+
+    CreatePromoCodeBody:
+      type: object
+      properties:
+        code:
+          type: string
+        rewardCoins:
+          type: number
+        rewardType:
+          type: string
+        maxUses:
+          type: integer
+        expiresAt:
+          type: string
+          format: date-time
+      required:
+        - code
+        - rewardCoins
+        - maxUses
+
+    RedeemPromoCodeBody:
+      type: object
+      properties:
+        code:
+          type: string
+      required:
+        - code
+
+    RedeemPromoCodeResponse:
+      type: object
+      properties:
+        success:
+          type: boolean
+        coinsEarned:
+          type: number
+        message:
+          type: string
+      required:
+        - success
+        - coinsEarned
+        - message
+
+    Notification:
+      type: object
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        message:
+          type: string
+        type:
+          type: string
+        read:
+          type: boolean
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - title
+        - message
+        - type
+        - read
+        - createdAt

@@ -1,0 +1,534 @@
+Build a complete, production-style, visually stunning Offerwall Reward platform similar in quality level to Freecash, but with its own original branding, modern UI, smooth UX, and a highly capable admin panel.
+
+Project name: WinWi
+
+GENERAL GOAL:
+Create a premium reward platform where users can earn coins/money by completing offerwalls, surveys, app installs, tasks, referrals, and daily engagement systems. The platform must feel modern, polished, highly interactive, fast, trustworthy, and optimized for both desktop and mobile. The design should be visually impressive and conversion-focused, with smooth animations and a premium SaaS-like experience.
+
+IMPORTANT PRIORITIES:
+1. Beautiful premium UI
+2. Smooth, modern UX
+3. Interactive animations and transitions
+4. Trust-building layout and components
+5. Complete admin panel
+6. Offerwall platform architecture ready for future integrations
+7. Mobile-first responsive design
+8. Scalable code structure
+9. Secure auth and anti-fraud ready architecture
+10. Easy content and network management from admin panel
+
+TECH STACK:
+Use a modern full-stack architecture suitable for Replit.
+Preferred stack:
+- Frontend: React + TypeScript + Vite
+- Styling: Tailwind CSS
+- UI components: shadcn/ui or a similarly elegant component system
+- Animation: Framer Motion
+- Backend: Node.js + Express or a structured backend if appropriate
+- Database: PostgreSQL with Prisma ORM
+- Auth: secure email/password auth with session handling
+- Charts: Recharts
+- Icons: Lucide React
+- Form validation: Zod + React Hook Form
+
+The codebase must be clean, modular, organized, and easy to extend.
+
+BRANDING & VISUAL STYLE:
+Design the website to feel premium, futuristic, elegant, and highly trustworthy.
+Style references:
+- premium gaming reward platforms
+- modern fintech dashboard
+- subtle glassmorphism
+- soft gradients
+- glow effects used tastefully
+- rounded corners
+- premium cards
+- animated counters
+- smooth hover states
+- beautiful loading skeletons
+- rich empty states
+- subtle floating effects
+- strong attention hierarchy
+
+Do NOT make the design childish or cluttered.
+It should feel expensive, modern, and highly polished.
+
+LANGUAGES:
+Support multilingual architecture from the start:
+- Arabic (default, full RTL support)
+- English
+- French
+
+The UI must fully support RTL and LTR layouts correctly.
+
+PUBLIC WEBSITE PAGES:
+Create the following public pages with premium design and conversion-oriented UX:
+
+1. Landing Page
+- Hero section with strong headline, CTA buttons, stats, trust signals
+- Animated hero visuals
+- “How it works” section
+- Earning methods section
+- Offerwall partners section
+- Payment methods section
+- Featured rewards / testimonials
+- Leaderboard preview
+- Referral explanation
+- FAQ
+- Footer with legal links and social links
+
+2. Login Page
+3. Register Page
+4. Forgot Password Page
+5. Email Verification UI
+6. User Dashboard
+7. Earn Page
+8. Offerwalls Page
+9. Surveys Page
+10. Tasks / Custom Offers Page
+11. Referral Program Page
+12. Leaderboard Page
+13. Rewards / Withdraw Page
+14. Transactions History Page
+15. Profile / Settings Page
+16. Notifications Page
+17. Help Center / Support Page
+18. Terms of Service
+19. Privacy Policy
+20. Contact Page
+
+USER EXPERIENCE REQUIREMENTS:
+The platform must feel smooth and premium:
+- page transitions
+- animated counters
+- sticky navigation
+- clean onboarding
+- clear visual hierarchy
+- trust elements everywhere
+- clean wallet/earnings display
+- beautiful offer cards
+- polished tables and filters
+- responsive sidebar
+- loading states
+- empty states
+- success/error toasts
+- elegant modal dialogs
+- bottom sheets on mobile where useful
+
+USER FEATURES:
+Implement the following user-facing features:
+
+AUTHENTICATION:
+- Sign up
+- Sign in
+- Log out
+- Email verification flow
+- Password reset
+- Session handling
+- Protected dashboard routes
+
+USER PROFILE:
+- profile avatar
+- username
+- email
+- country
+- preferred language
+- linked payout methods
+- account status
+- verification status placeholder
+- referral code
+
+USER WALLET / EARNINGS:
+- coin balance
+- USD equivalent
+- pending earnings
+- completed earnings
+- chargeback history placeholder
+- withdrawal history
+- transaction log
+
+EARNING METHODS:
+1. Offerwalls
+- create a flexible architecture for multiple offerwall providers
+- each offerwall should have:
+  - name
+  - logo
+  - status
+  - integration type
+  - visibility rules
+  - sorting
+  - payout notes
+  - featured flag
+
+2. Surveys
+3. App installs
+4. Custom tasks
+5. Daily bonus
+6. Streak system
+7. Leaderboard competitions
+8. Referral commissions
+9. Promo codes
+10. Achievement / gamification system
+
+OFFERWALL SYSTEM ARCHITECTURE:
+This is very important.
+Create a flexible system where admin can later add multiple offerwall partners manually.
+Prepare the backend/data model for different integration types such as:
+- iframe
+- wall URL
+- API key / secret key
+- callback / postback based integrations
+- custom manual integration fields
+
+For each offerwall provider store:
+- provider name
+- logo
+- description
+- integration method
+- iframe URL or endpoint
+- API credentials fields
+- wall ID / app ID / placement ID
+- secret key
+- postback URL
+- status active/inactive
+- geo targeting
+- device targeting
+- category
+- display priority
+- admin notes
+
+Do NOT hardcode the platform for only one network.
+Make it extensible.
+
+POSTBACK / CONVERSION LOGIC PLACEHOLDERS:
+Prepare architecture and admin UI for:
+- conversion logs
+- pending conversions
+- approved conversions
+- rejected conversions
+- chargebacks
+- fraud flags
+- user revenue summary
+- provider revenue summary
+
+REFERRAL SYSTEM:
+Create a strong referral system:
+- unique referral code/link
+- referral dashboard
+- number of invited users
+- referral earnings
+- commission percentage
+- referral tiers placeholder
+- copy link button
+- referral leaderboard
+
+REWARDS / WITHDRAWAL SYSTEM:
+Create a professional withdrawal area:
+Supported payout methods should be manageable by admin.
+Examples:
+- PayPal
+- Binance Pay
+- USDT
+- Gift Cards
+- Bank Transfer
+- Custom payout methods
+
+Withdrawal features:
+- minimum amount rules
+- pending / approved / rejected requests
+- withdrawal fees
+- manual review state
+- user notes
+- admin notes
+- payout account fields
+- status timeline
+
+GAMIFICATION:
+Add modern retention features:
+- daily check-in
+- streak rewards
+- XP / level system
+- badges
+- missions
+- leaderboard
+- milestone rewards
+- user rank visuals
+
+TRUST & CONVERSION ELEMENTS:
+The website must visually build trust like a serious earning platform:
+- trust badges
+- secure payout section
+- testimonials section
+- stats counters
+- top earners section
+- featured payment methods
+- recent withdrawals feed UI
+- recent activity feed UI
+- clear legal pages
+- polished support center
+
+ADMIN PANEL:
+Create a full premium admin dashboard, not a basic one.
+The admin panel must be elegant, highly usable, and powerful.
+
+ADMIN MODULES REQUIRED:
+
+1. Admin Overview Dashboard
+- total users
+- active users
+- total revenue
+- pending withdrawals
+- approved withdrawals
+- conversion stats
+- fraud alerts
+- charts
+- recent events
+- network performance summary
+
+2. User Management
+- list users
+- search/filter users
+- view profile
+- ban/suspend user
+- adjust balance
+- mark verified
+- see referrals
+- view earnings history
+- view withdrawal history
+- fraud risk placeholder
+- notes
+
+3. Offerwall Provider Management
+- add/edit/delete provider
+- enable/disable provider
+- set integration type
+- configure fields based on integration type
+- reorder providers
+- set geos
+- set devices
+- visibility rules
+- payout settings
+- provider analytics
+
+4. Survey / Task / Custom Offer Management
+- add custom tasks
+- edit rewards
+- set limits
+- set geos
+- set device targeting
+- activate/deactivate
+
+5. Withdrawal Management
+- review requests
+- approve/reject
+- search/filter
+- attach admin notes
+- export records
+- manage payout methods
+- set minimum withdrawals
+- configure fees
+
+6. Conversion Logs
+- all conversions
+- pending
+- approved
+- reversed
+- chargebacks
+- source network
+- user details
+- event timestamps
+- manual adjustments
+
+7. Fraud / Risk Management Placeholder
+- suspicious users
+- duplicate device placeholder
+- VPN/proxy placeholder
+- abnormal conversion pattern placeholder
+- risk score UI
+- manual flags
+
+8. Referral Management
+- commission settings
+- referral analytics
+- top referrers
+- referral abuse placeholder
+
+9. Gamification Management
+- levels
+- XP rules
+- streak rewards
+- badges
+- leaderboard settings
+- campaigns
+
+10. Promo Code Management
+- create promo codes
+- reward type
+- expiry
+- usage limits
+- geo restrictions
+
+11. Notifications / Announcements
+- send site-wide notice
+- banner messages
+- user notifications
+- email template placeholder
+
+12. Content Management
+- homepage sections
+- FAQ editor
+- legal pages
+- support categories
+- testimonial management
+- payment methods display
+- social links
+- SEO settings
+
+13. Analytics Dashboard
+- revenue charts
+- user growth
+- conversion rate
+- best performing offerwalls
+- withdrawal volume
+- geography breakdown
+- device breakdown
+
+14. System Settings
+- platform name
+- logo
+- favicon
+- theme colors
+- default language
+- maintenance mode
+- registration toggle
+- email config placeholders
+- postback URL display
+- API settings placeholders
+
+DESIGN FOR ADMIN PANEL:
+Admin must feel like a premium SaaS backend:
+- collapsible sidebar
+- analytics cards
+- filters
+- advanced tables
+- charts
+- tabs
+- search
+- bulk actions
+- modals
+- status badges
+- empty states
+- beautiful forms
+- responsive layout
+
+UI/UX DETAILS:
+Focus heavily on:
+- smooth hover interactions
+- micro-animations
+- scroll reveal animations
+- premium card design
+- animated page transitions
+- glowing CTA buttons
+- polished typography
+- high readability
+- subtle gradients
+- dashboard widgets
+- responsive navigation
+- seamless desktop/mobile usability
+
+MOBILE EXPERIENCE:
+The mobile version must be excellent:
+- responsive menus
+- bottom sheets where useful
+- readable cards
+- easy tap targets
+- optimized dashboard
+- proper stacking of charts and tables
+- excellent RTL support on mobile
+
+SEO & PERFORMANCE:
+Prepare the platform for strong SEO and performance:
+- semantic HTML
+- meta tags
+- dynamic titles
+- clean routes
+- sitemap-ready structure
+- fast load times
+- optimized assets
+- skeleton loaders
+- code splitting if useful
+
+SECURITY / QUALITY:
+Include:
+- protected admin routes
+- role-based access control
+- validation on client and server
+- secure forms
+- rate-limit ready structure
+- audit-friendly code organization
+- error boundaries
+- reusable components
+- typed API contracts where possible
+
+DATABASE MODELS:
+Design a scalable schema for:
+- users
+- sessions
+- wallets
+- transactions
+- withdrawals
+- payout methods
+- offerwall providers
+- custom offers
+- conversions
+- chargebacks
+- referrals
+- badges
+- streaks
+- promo codes
+- notifications
+- admin notes
+- system settings
+- support tickets placeholder
+
+DEMO DATA:
+Seed the project with realistic demo data:
+- sample users
+- sample offerwalls
+- sample transactions
+- sample leaderboard
+- sample withdrawal requests
+- sample testimonials
+- sample payment methods
+
+FINAL OUTPUT EXPECTATIONS:
+I want a polished, near production-style MVP with:
+- beautiful landing page
+- complete auth flow UI
+- user dashboard
+- offerwall system structure
+- wallet and withdrawals
+- referral system
+- admin panel with all core management modules
+- responsive UI
+- strong animations
+- premium visual experience
+
+IMPORTANT:
+- Build original UI, not a generic template
+- Make the interface impressive and “wow” visually
+- Focus on trust and conversion
+- Write clean reusable code
+- Organize components well
+- Do not leave the admin panel basic
+- Make the product feel like a serious startup platform
+- Use placeholders where external integrations are not yet connected, but make the architecture ready
+- Make everything look polished and believable
+
+After generating the project:
+1. Explain the folder structure
+2. Explain how to run it
+3. Explain where to edit branding
+4. Explain where to add offerwall providers
+5. Explain where admin credentials are
+6. Explain how future integrations can be connected

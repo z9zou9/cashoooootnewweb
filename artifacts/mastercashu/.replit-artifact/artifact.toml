@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "MasterCashu"
+version = "1.0.0"
+id = "artifacts/mastercashu"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 21032
+
+[services.development]
+run = "pnpm --filter @workspace/mastercashu run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/mastercashu", "run", "build" ]
+publicDir = "artifacts/mastercashu/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "21032"
+BASE_PATH = "/"
