@@ -1,0 +1,110 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "NwUTE5kLszJFYuNkneYKi"
+uri = "file://artifacts/mockup-sandbox/public/images/editorial-hero.png"
+type = "image"
+title = "Luxury abstract hero background"
+
+[[generated]]
+id = "0BTZBktQUwGz343Jbviib"
+uri = "file://artifacts/mockup-sandbox/public/images/editorial-tasks.png"
+type = "image"
+title = "Elegant still life pen paper"
+
+[[generated]]
+id = "eR0-pNskXY7Eq0l_VAyMt"
+uri = "file://artifacts/mockup-sandbox/public/images/editorial-crypto.png"
+type = "image"
+title = "Abstract gold coins macro"
+
+[[generated]]
+id = "Gkb3-gmylpyVZezQNjSI6"
+uri = "file://artifacts/mockup-sandbox/public/images/editorial-vault.png"
+type = "image"
+title = "Black marble with gold"
+
+[[generated]]
+id = "fuoqUU172FmZFyIfTmWyc"
+uri = "file://artifacts/mockup-sandbox/public/images/glass-coin.png"
+type = "image"
+title = "3d glass coin token"
+
+[[generated]]
+id = "LkfrUOpO7Xxnh_n5qq1DC"
+uri = "file://artifacts/mockup-sandbox/public/images/glass-bg.png"
+type = "image"
+title = "abstract glass background"
+
+[[generated]]
+id = "emP5Gtx33qSqSNwiPOiJN"
+uri = "file://artifacts/mockup-sandbox/public/images/hero-coin.png"
+type = "image"
+title = "3D coin illustration"
+
+[[generated]]
+id = "d52KH2CB7qLlnRXhGGRiV"
+uri = "file://artifacts/mockup-sandbox/public/images/treasure-chest.png"
+type = "image"
+title = "3D treasure chest"
+
+[[generated]]
+id = "-14RT6Vd7pWFs-MN5Qpsy"
+uri = "file://artifacts/mockup-sandbox/public/images/phone-mockup.png"
+type = "image"
+title = "3D phone mockup"
+
+[[generated]]
+id = "-XN4zKD6KkXX9HH5ZnYEC"
+uri = "file://artifacts/mockup-sandbox/public/images/survey-3d.png"
+type = "image"
+title = "3D survey clipboard"
+
+[[generated]]
+id = "VR900ePRrI44bGOD3zx-q"
+uri = "file://artifacts/mockup-sandbox/public/images/trophy-3d.png"
+type = "image"
+title = "3D trophy"
+
+[[generated]]
+id = "FlzVkHe3L2-NjScXvd0K8"
+uri = "file://artifacts/mockup-sandbox/public/images/brutalist-hero-art.png"
+type = "image"
+title = "Neo-brutalist hero graphic of cash"
+
+[[generated]]
+id = "_TJAIt01coezb0gEHuH3G"
+uri = "file://artifacts/mockup-sandbox/public/images/brutalist-sticker.png"
+type = "image"
+title = "Punk zine certified sticker"
+
+[[generated]]
+id = "XlvD5z1ulbAfTbfajJkzT"
+uri = "file://artifacts/mockup-sandbox/public/images/hero-cyber.png"
+type = "image"
+title = "Neon cyberpunk city landscape"
+
+[[generated]]
+id = "xL_Xryf72j38GJThU_V2c"
+uri = "file://artifacts/mockup-sandbox/public/images/cyber-coin.png"
+type = "image"
+title = "Glowing neon holographic coin"
+
+[[generated]]
+id = "4eTQdXthHLGt2wkBrWFcd"
+uri = "file://artifacts/mockup-sandbox/public/images/cyber-phone.png"
+type = "image"
+title = "Cyberpunk UI phone mockup"
+
+[[generated]]
+id = "tNHqaDRRB0-pcdVgWI8vL"
+uri = "file://artifacts/mockup-sandbox/public/images/glass-giftcard.png"
+type = "image"
+title = "3d glass gift card"
+
+[[generated]]
+id = "VE4ADxiDHiB-w75A_86AL"
+uri = "file://artifacts/mockup-sandbox/public/images/glass-shapes-bg.png"
+type = "image"
+title = "abstract glass shapes"
