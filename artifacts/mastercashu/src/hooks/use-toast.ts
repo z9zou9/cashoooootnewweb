@@ -4,6 +4,7 @@ import type {
   ToastActionElement,
   ToastProps,
 } from "@/components/ui/toast"
+import { play } from "@/lib/sound"
 
 const TOAST_LIMIT = 1
 const TOAST_REMOVE_DELAY = 1000000
@@ -141,6 +142,16 @@ type Toast = Omit<ToasterToast, "id">
 
 function toast({ ...props }: Toast) {
   const id = genId()
+
+  try {
+    if ((props as any).variant === "destructive") {
+      play("error")
+    } else {
+      play("coin")
+    }
+  } catch {
+    /* sound playback failed */
+  }
 
   const update = (props: ToasterToast) =>
     dispatch({

@@ -2,7 +2,6 @@ import { Switch, Route, Router as WouterRouter, Redirect } from "wouter";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
-import { SoundPicker } from "@/components/playful/sound-picker";
 import { AuthProvider, useAuth } from "@/hooks/use-auth";
 import NotFound from "@/pages/not-found";
 
@@ -142,7 +141,6 @@ function App() {
         <AuthProvider>
           <TooltipProvider>
             <Router />
-            <SoundPicker />
             <Toaster />
           </TooltipProvider>
         </AuthProvider>
