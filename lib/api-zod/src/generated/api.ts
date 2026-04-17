@@ -47,6 +47,7 @@ export const LoginResponse = zod.object({
     level: zod.number(),
     xp: zod.number(),
     createdAt: zod.coerce.date(),
+    hideFromLiveFeed: zod.boolean().optional(),
   }),
   token: zod.string().optional(),
 });
@@ -76,6 +77,7 @@ export const GetMeResponse = zod.object({
   level: zod.number(),
   xp: zod.number(),
   createdAt: zod.coerce.date(),
+  hideFromLiveFeed: zod.boolean().optional(),
 });
 
 /**
@@ -107,6 +109,7 @@ export const ListUsersResponse = zod.object({
       level: zod.number(),
       xp: zod.number(),
       createdAt: zod.coerce.date(),
+      hideFromLiveFeed: zod.boolean().optional(),
     }),
   ),
   total: zod.number(),
@@ -136,6 +139,7 @@ export const GetUserResponse = zod
     level: zod.number(),
     xp: zod.number(),
     createdAt: zod.coerce.date(),
+    hideFromLiveFeed: zod.boolean().optional(),
   })
   .and(
     zod.object({
@@ -176,6 +180,7 @@ export const UpdateUserResponse = zod.object({
   level: zod.number(),
   xp: zod.number(),
   createdAt: zod.coerce.date(),
+  hideFromLiveFeed: zod.boolean().optional(),
 });
 
 /**
@@ -186,6 +191,7 @@ export const UpdateProfileBody = zod.object({
   country: zod.string().optional(),
   language: zod.string().optional(),
   avatar: zod.string().optional(),
+  hideFromLiveFeed: zod.boolean().optional(),
 });
 
 export const UpdateProfileResponse = zod.object({
@@ -202,6 +208,7 @@ export const UpdateProfileResponse = zod.object({
   level: zod.number(),
   xp: zod.number(),
   createdAt: zod.coerce.date(),
+  hideFromLiveFeed: zod.boolean().optional(),
 });
 
 /**
@@ -244,6 +251,30 @@ export const ListTransactionsResponse = zod.object({
   page: zod.number(),
   limit: zod.number(),
 });
+
+/**
+ * @summary Recent approved conversions across all users (privacy-aware)
+ */
+export const ListLiveConversionsQueryParams = zod.object({
+  limit: zod.coerce.number().optional(),
+});
+
+export const ListLiveConversionsResponseItem = zod.object({
+  id: zod.number(),
+  username: zod.string(),
+  avatar: zod.string().nullish(),
+  country: zod.string().nullish(),
+  isPrivate: zod.boolean(),
+  offerwallName: zod.string(),
+  offerwallLogo: zod.string().nullish(),
+  offerId: zod.string().nullish(),
+  coinsAwarded: zod.number(),
+  usdValue: zod.number(),
+  createdAt: zod.coerce.date(),
+});
+export const ListLiveConversionsResponse = zod.array(
+  ListLiveConversionsResponseItem,
+);
 
 /**
  * @summary List active offerwall providers

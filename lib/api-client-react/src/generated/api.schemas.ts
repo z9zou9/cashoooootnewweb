@@ -60,6 +60,7 @@ export interface User {
   level: number;
   xp: number;
   createdAt: string;
+  hideFromLiveFeed?: boolean;
 }
 
 export interface AuthResponse {
@@ -112,6 +113,21 @@ export interface UpdateProfileBody {
   country?: string;
   language?: string;
   avatar?: string;
+  hideFromLiveFeed?: boolean;
+}
+
+export interface LiveConversion {
+  id: number;
+  username: string;
+  avatar?: string | null;
+  country?: string | null;
+  isPrivate: boolean;
+  offerwallName: string;
+  offerwallLogo?: string | null;
+  offerId?: string | null;
+  coinsAwarded: number;
+  usdValue: number;
+  createdAt: string;
 }
 
 export interface Wallet {
@@ -581,6 +597,10 @@ export type ListTransactionsParams = {
   page?: number;
   limit?: number;
   type?: string;
+};
+
+export type ListLiveConversionsParams = {
+  limit?: number;
 };
 
 export type ListWithdrawalsParams = {

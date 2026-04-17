@@ -17,6 +17,7 @@ import {
   Menu,
   X,
   Activity,
+  Radio,
   Flame,
   User as UserIcon,
 } from "lucide-react";
@@ -43,6 +44,7 @@ const adminLinks: NavLink[] = [
   { href: "/admin/offerwalls", label: "Offerwalls", icon: Gamepad2, color: "yellow" },
   { href: "/admin/withdrawals", label: "Withdrawals", icon: Wallet, color: "cobalt" },
   { href: "/admin/conversions", label: "Conversions", icon: Activity, color: "coral" },
+  { href: "/admin/live-offers", label: "Live Offers", icon: Radio, color: "coral" },
   { href: "/admin/promo-codes", label: "Promo Codes", icon: Gift, color: "mint" },
 ];
 

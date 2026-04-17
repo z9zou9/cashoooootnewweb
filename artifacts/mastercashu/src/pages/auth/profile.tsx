@@ -2,7 +2,8 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import { motion } from "framer-motion";
-import { Settings, User, Mail, Globe, Save, Loader2, Shield } from "lucide-react";
+import { Settings, User, Mail, Globe, Save, Loader2, Shield, Eye, Lock } from "lucide-react";
+import { useQueryClient } from "@tanstack/react-query";
 import { useUpdateProfile } from "@workspace/api-client-react";
 import { useAuth } from "@/hooks/use-auth";
 import { useToast } from "@/hooks/use-toast";
@@ -27,6 +28,30 @@ export default function Profile() {
   const { user, login: updateAuthUser, token } = useAuth();
   const { toast } = useToast();
   const updateProfile = useUpdateProfile();
+  const queryClient = useQueryClient();
+  const hideFromLiveFeed = !!(user as any)?.hideFromLiveFeed;
+
+  const togglePrivacy = () => {
+    updateProfile.mutate(
+      { data: { hideFromLiveFeed: !hideFromLiveFeed } as any },
+      {
+        onSuccess: (updatedUser) => {
+          if (token) updateAuthUser(updatedUser as any, token);
+          queryClient.invalidateQueries({ queryKey: ["live-conversions"] });
+          queryClient.invalidateQueries({ queryKey: ["admin-live-conversions"] });
+          toast({
+            title: !hideFromLiveFeed ? "Privacy on" : "Privacy off",
+            description: !hideFromLiveFeed
+              ? "Your name will be hidden from the public live feed."
+              : "Your completions will appear with your name in the live feed.",
+          });
+        },
+        onError: () => {
+          toast({ variant: "destructive", title: "Could not update privacy setting" });
+        },
+      },
+    );
+  };
 
   const {
     register,
@@ -155,6 +180,47 @@ export default function Profile() {
                 {errors.country && (
                   <p className="mt-2 text-sm font-bold text-[#FF5A5F]">{errors.country.message}</p>
                 )}
+              </div>
+
+              <div className="pt-4 border-t-[3px] border-dashed border-black/20">
+                <h4 className="font-black uppercase tracking-wide text-sm mb-3 flex items-center gap-2">
+                  {hideFromLiveFeed ? (
+                    <Lock className="h-4 w-4 text-[#FF5A5F]" />
+                  ) : (
+                    <Eye className="h-4 w-4 text-[#118AB2]" />
+                  )}
+                  Live Feed Privacy
+                </h4>
+                <button
+                  type="button"
+                  onClick={togglePrivacy}
+                  disabled={updateProfile.isPending}
+                  className={`w-full flex items-center justify-between gap-4 border-[3px] border-black rounded-2xl p-4 shadow-[4px_4px_0_0_rgba(0,0,0,1)] hover:-translate-y-0.5 transition-all ${
+                    hideFromLiveFeed ? "bg-[#1A1A1A] text-white" : "bg-[#FFD166] text-[#1A1A1A]"
+                  }`}
+                >
+                  <div className="text-left">
+                    <div className="font-black uppercase tracking-tight text-sm">
+                      {hideFromLiveFeed ? "Hidden from live feed" : "Visible on live feed"}
+                    </div>
+                    <div className={`text-xs font-semibold mt-1 ${hideFromLiveFeed ? "text-white/70" : "text-[#1A1A1A]/70"}`}>
+                      {hideFromLiveFeed
+                        ? "Other users see your offers as 'Anonymous'. The offer name and network are still shown."
+                        : "Your username appears next to your completed offers on the public live feed."}
+                    </div>
+                  </div>
+                  <div
+                    className={`relative h-7 w-12 shrink-0 rounded-full border-[3px] border-black ${
+                      hideFromLiveFeed ? "bg-[#FF5A5F]" : "bg-white"
+                    }`}
+                  >
+                    <span
+                      className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full border-2 border-black bg-white transition-transform ${
+                        hideFromLiveFeed ? "translate-x-5 bg-[#1A1A1A]" : "translate-x-0"
+                      }`}
+                    />
+                  </div>
+                </button>
               </div>
 
               <div className="pt-4 border-t-[3px] border-dashed border-black/20 flex justify-end">

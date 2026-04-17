@@ -266,6 +266,26 @@ paths:
                 $ref: "#/components/schemas/TransactionListResponse"
 
   # OFFERWALLS
+  /conversions/live:
+    get:
+      operationId: listLiveConversions
+      tags: [conversions]
+      summary: Recent approved conversions across all users (privacy-aware)
+      parameters:
+        - name: limit
+          in: query
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Live conversion feed
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/LiveConversion"
+
   /offerwalls:
     get:
       operationId: listOfferwalls
@@ -862,6 +882,8 @@ components:
         createdAt:
           type: string
           format: date-time
+        hideFromLiveFeed:
+          type: boolean
       required:
         - id
         - username
@@ -939,6 +961,47 @@ components:
           type: string
         avatar:
           type: string
+        hideFromLiveFeed:
+          type: boolean
+
+    LiveConversion:
+      type: object
+      properties:
+        id:
+          type: integer
+        username:
+          type: string
+        avatar:
+          type: string
+          nullable: true
+        country:
+          type: string
+          nullable: true
+        isPrivate:
+          type: boolean
+        offerwallName:
+          type: string
+        offerwallLogo:
+          type: string
+          nullable: true
+        offerId:
+          type: string
+          nullable: true
+        coinsAwarded:
+          type: number
+        usdValue:
+          type: number
+        createdAt:
+          type: string
+          format: date-time
+      required:
+        - id
+        - username
+        - isPrivate
+        - offerwallName
+        - coinsAwarded
+        - usdValue
+        - createdAt
 
     # WALLET
     Wallet:

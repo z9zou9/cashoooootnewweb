@@ -59,13 +59,14 @@ router.get("/", requireAdmin, async (req, res) => {
 router.patch("/profile", requireAuth, async (req, res) => {
   try {
     const user = (req as any).user;
-    const { username, country, language, avatar } = req.body;
+    const { username, country, language, avatar, hideFromLiveFeed } = req.body;
 
     const updates: any = {};
     if (username) updates.username = username;
     if (country) updates.country = country;
     if (language) updates.language = language;
     if (avatar) updates.avatar = avatar;
+    if (typeof hideFromLiveFeed === "boolean") updates.hideFromLiveFeed = hideFromLiveFeed;
     updates.updatedAt = new Date();
 
     if (username) {

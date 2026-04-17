@@ -30,6 +30,7 @@ import AdminUsers from "@/pages/admin/users";
 import AdminOfferwalls from "@/pages/admin/offerwalls";
 import AdminWithdrawals from "@/pages/admin/withdrawals";
 import AdminConversions from "@/pages/admin/conversions";
+import AdminLiveOffers from "@/pages/admin/live-offers";
 import AdminPromoCodes from "@/pages/admin/promo-codes";
 
 const queryClient = new QueryClient({
@@ -127,6 +128,7 @@ function Router() {
       <Route path="/admin/offerwalls" component={() => <ProtectedRoute component={AdminOfferwalls} adminOnly />} />
       <Route path="/admin/withdrawals" component={() => <ProtectedRoute component={AdminWithdrawals} adminOnly />} />
       <Route path="/admin/conversions" component={() => <ProtectedRoute component={AdminConversions} adminOnly />} />
+      <Route path="/admin/live-offers" component={() => <ProtectedRoute component={AdminLiveOffers} adminOnly />} />
       <Route path="/admin/promo-codes" component={() => <ProtectedRoute component={AdminPromoCodes} adminOnly />} />
 
       <Route component={NotFound} />

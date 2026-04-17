@@ -26,6 +26,7 @@ import {
   popContainerVariants,
   popItemVariants,
 } from "@/components/playful/primitives";
+import { LiveOfferTicker } from "@/components/playful/live-offer-ticker";
 
 export default function Dashboard() {
   const { data: summary, isLoading: summaryLoading } = useGetDashboardSummary({
@@ -75,6 +76,11 @@ export default function Dashboard() {
       animate="show"
       className="space-y-8 pb-8"
     >
+      {/* Live offer ticker — what other users are earning right now */}
+      <motion.div variants={popItemVariants}>
+        <LiveOfferTicker />
+      </motion.div>
+
       {/* Header Overview */}
       <motion.div
         variants={popItemVariants}

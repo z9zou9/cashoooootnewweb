@@ -36,11 +36,13 @@ import type {
   HealthStatus,
   LeaderboardEntry,
   ListConversionsParams,
+  ListLiveConversionsParams,
   ListTransactionsParams,
   ListUsersParams,
   ListWithdrawalsAdminGroupedParams,
   ListWithdrawalsAdminParams,
   ListWithdrawalsParams,
+  LiveConversion,
   LoginBody,
   Notification,
   Offerwall,
@@ -965,6 +967,106 @@ export function useListTransactions<
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getListTransactionsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Recent approved conversions across all users (privacy-aware)
+ */
+export const getListLiveConversionsUrl = (
+  params?: ListLiveConversionsParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/conversions/live?${stringifiedParams}`
+    : `/api/conversions/live`;
+};
+
+export const listLiveConversions = async (
+  params?: ListLiveConversionsParams,
+  options?: RequestInit,
+): Promise<LiveConversion[]> => {
+  return customFetch<LiveConversion[]>(getListLiveConversionsUrl(params), {
+    ...options,
+    method: "GET",
+  });
+};
+
+export const getListLiveConversionsQueryKey = (
+  params?: ListLiveConversionsParams,
+) => {
+  return [`/api/conversions/live`, ...(params ? [params] : [])] as const;
+};
+
+export const getListLiveConversionsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listLiveConversions>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListLiveConversionsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listLiveConversions>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListLiveConversionsQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listLiveConversions>>
+  > = ({ signal }) =>
+    listLiveConversions(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listLiveConversions>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListLiveConversionsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listLiveConversions>>
+>;
+export type ListLiveConversionsQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Recent approved conversions across all users (privacy-aware)
+ */
+
+export function useListLiveConversions<
+  TData = Awaited<ReturnType<typeof listLiveConversions>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListLiveConversionsParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listLiveConversions>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListLiveConversionsQueryOptions(params, options);
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;
