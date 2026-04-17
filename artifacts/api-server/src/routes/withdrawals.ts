@@ -2,6 +2,8 @@ import { Router } from "express";
 import { db, withdrawalsTable, usersTable, transactionsTable, conversionsTable, offerwallsTable } from "@workspace/db";
 import { eq, desc, inArray } from "drizzle-orm";
 import { requireAuth, requireAdmin } from "../lib/auth.js";
+import { getClientIp, getUserAgent } from "../lib/client-meta.js";
+import { computeWithdrawalRisk } from "../lib/withdrawal-risk.js";
 
 const router = Router();
 
@@ -15,6 +17,12 @@ function formatWithdrawal(w: any, username?: string) {
     coinAmount: Number(w.coinAmount),
     username: username || "",
   };
+}
+
+function stripIpFromUserView(w: any) {
+  // Hide IPs/UA from users — admins see them via admin endpoints
+  const { requestIp: _ip, requestUserAgent: _ua, ...rest } = w;
+  return rest;
 }
 
 // GET /withdrawals (user's own)
@@ -34,7 +42,7 @@ router.get("/", requireAuth, async (req, res) => {
     const paginated = filtered.slice((page - 1) * limit, page * limit);
 
     res.json({
-      withdrawals: paginated.map(w => formatWithdrawal(w, user.username)),
+      withdrawals: paginated.map(w => stripIpFromUserView(formatWithdrawal(w, user.username))),
       total,
       page,
       limit,
@@ -83,6 +91,8 @@ router.post("/", requireAuth, async (req, res) => {
       payoutMethod,
       payoutAccount,
       userNote,
+      requestIp: getClientIp(req),
+      requestUserAgent: getUserAgent(req),
     }).returning();
 
     // Record transaction
@@ -95,7 +105,7 @@ router.post("/", requireAuth, async (req, res) => {
       status: "pending",
     });
 
-    res.status(201).json(formatWithdrawal(rows[0], user.username));
+    res.status(201).json(stripIpFromUserView(formatWithdrawal(rows[0], user.username)));
   } catch (err) {
     req.log.error(err);
     res.status(500).json({ error: "Internal server error" });
@@ -121,8 +131,21 @@ router.get("/admin", requireAdmin, async (req, res) => {
     const total = filtered.length;
     const paginated = filtered.slice((page - 1) * limit, page * limit);
 
+    const withRisk = await Promise.all(
+      paginated.map(async (r) => {
+        const base = formatWithdrawal(r.withdrawal, r.username || "");
+        const risk = await computeWithdrawalRisk(r.withdrawal.id);
+        return {
+          ...base,
+          risk: risk
+            ? { score: risk.score, points: risk.points, flagCount: risk.flags.length }
+            : null,
+        };
+      }),
+    );
+
     res.json({
-      withdrawals: paginated.map(r => formatWithdrawal(r.withdrawal, r.username || "")),
+      withdrawals: withRisk,
       total,
       page,
       limit,
@@ -312,6 +335,26 @@ router.get("/admin/by-account", requireAdmin, async (req, res) => {
       totalUsd,
       users,
     });
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// GET /withdrawals/admin/:id/risk — full fraud-risk diagnostic for one withdrawal
+router.get("/admin/:id/risk", requireAdmin, async (req, res) => {
+  try {
+    const id = Number(req.params.id);
+    if (!Number.isFinite(id) || id <= 0) {
+      res.status(400).json({ error: "Invalid id" });
+      return;
+    }
+    const report = await computeWithdrawalRisk(id);
+    if (!report) {
+      res.status(404).json({ error: "Not found" });
+      return;
+    }
+    res.json(report);
   } catch (err) {
     req.log.error(err);
     res.status(500).json({ error: "Internal server error" });

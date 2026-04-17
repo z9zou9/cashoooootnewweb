@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import * as DialogPrimitive from "@radix-ui/react-dialog";
 import {
@@ -14,6 +14,11 @@ import {
   Activity,
   Clock,
   ExternalLink,
+  ShieldAlert,
+  ShieldCheck,
+  ShieldQuestion,
+  Globe,
+  Monitor,
 } from "lucide-react";
 import {
   useListWithdrawalsAdmin,
@@ -43,6 +48,35 @@ function statusColor(s: string) {
   if (s === "rejected") return "coral" as const;
   if (s === "processing") return "cobalt" as const;
   return "yellow" as const;
+}
+
+type RiskScore = "low" | "medium" | "high";
+
+function RiskBadge({ score, flagCount }: { score?: RiskScore | null; flagCount?: number }) {
+  if (!score) {
+    return (
+      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border-[3px] border-black bg-white text-[10px] font-black uppercase tracking-wider text-[#1A1A1A]/50">
+        <ShieldQuestion className="h-3 w-3" /> N/A
+      </span>
+    );
+  }
+  const config = {
+    low: { bg: "bg-[#00D1B2]", text: "text-[#1A1A1A]", Icon: ShieldCheck },
+    medium: { bg: "bg-[#FFD166]", text: "text-[#1A1A1A]", Icon: ShieldAlert },
+    high: { bg: "bg-[#FF5A5F]", text: "text-white", Icon: ShieldAlert },
+  }[score];
+  const Icon = config.Icon;
+  return (
+    <span
+      className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border-[3px] border-black ${config.bg} ${config.text} text-[10px] font-black uppercase tracking-wider shadow-[2px_2px_0_0_rgba(0,0,0,1)]`}
+    >
+      <Icon className="h-3 w-3" />
+      {score}
+      {typeof flagCount === "number" && flagCount > 0 && (
+        <span className="ml-0.5 font-mono">·{flagCount}</span>
+      )}
+    </span>
+  );
 }
 
 function shortAddr(s: string) {
@@ -331,6 +365,7 @@ function FlatView({
                 <th className="px-4 py-4 font-black">User</th>
                 <th className="px-4 py-4 font-black">Amount</th>
                 <th className="px-4 py-4 font-black">Method & Account</th>
+                <th className="px-4 py-4 font-black">Risk</th>
                 <th className="px-4 py-4 font-black">Date</th>
                 <th className="px-4 py-4 font-black">Status</th>
                 <th className="px-4 py-4 font-black text-right">Review</th>
@@ -362,6 +397,9 @@ function FlatView({
                       {w.payoutAccount}
                     </div>
                   </td>
+                  <td className="px-4 py-4">
+                    <RiskBadge score={w.risk?.score} flagCount={w.risk?.flagCount} />
+                  </td>
                   <td className="px-4 py-4 text-[#1A1A1A]/70 font-semibold text-xs">
                     {fmtDate(w.createdAt)}
                   </td>
@@ -392,7 +430,7 @@ function FlatView({
               ))}
               {withdrawals.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="px-4 py-8 text-center text-[#1A1A1A]/60 font-bold bg-[#FFFDF7]">
+                  <td colSpan={7} className="px-4 py-8 text-center text-[#1A1A1A]/60 font-bold bg-[#FFFDF7]">
                     No withdrawals match this filter.
                   </td>
                 </tr>
@@ -550,8 +588,9 @@ function UserDetailBody({
           {user.withdrawals.map((w: any) => (
             <div
               key={w.id}
-              className="rounded-lg border-[3px] border-black bg-white px-3 py-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
+              className="rounded-lg border-[3px] border-black bg-white px-3 py-2 flex flex-col gap-2"
             >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-mono font-black text-[#FFD166] bg-[#1A1A1A] px-2 py-0.5 rounded">
                   {w.coinAmount.toLocaleString()} C
@@ -578,6 +617,8 @@ function UserDetailBody({
                   </button>
                 </div>
               )}
+              </div>
+              <WithdrawalRiskPanel withdrawalId={w.id} />
             </div>
           ))}
         </div>
@@ -649,6 +690,223 @@ function UserDetailBody({
             </table>
           </div>
         )}
+      </div>
+    </div>
+  );
+}
+
+type RiskFlag = { code: string; label: string; severity: "low" | "medium" | "high"; detail?: string };
+type RiskReport = {
+  score: RiskScore;
+  points: number;
+  flags: RiskFlag[];
+  ip: string | null;
+  userAgent: string | null;
+  registrationIp: string | null;
+  lastLoginIp: string | null;
+  accountAgeHours: number;
+  matchingAccounts: Array<{ userId: number; username: string; email: string; matchedOn: string[] }>;
+  payoutAccountChanged: boolean;
+  previousPayoutAccount: string | null;
+  earningsLast24h: number;
+  earningsLast7d: number;
+};
+
+function getApiBase() {
+  const base = (import.meta.env.VITE_API_URL as string | undefined) || "/api";
+  return base.replace(/\/$/, "");
+}
+
+function WithdrawalRiskPanel({ withdrawalId }: { withdrawalId: number }) {
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState<RiskReport | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open || data || loading) return;
+    let cancelled = false;
+    setLoading(true);
+    setError(null);
+    const token = localStorage.getItem("mastercashu_token");
+    fetch(`${getApiBase()}/withdrawals/admin/${withdrawalId}/risk`, {
+      headers: token ? { Authorization: `Bearer ${token}` } : {},
+    })
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(`HTTP ${r.status}`))))
+      .then((j: RiskReport) => {
+        if (!cancelled) setData(j);
+      })
+      .catch((e: Error) => {
+        if (!cancelled) setError(e.message);
+      })
+      .finally(() => {
+        if (!cancelled) setLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [open, withdrawalId, data, loading]);
+
+  return (
+    <div className="mt-2">
+      <button
+        onClick={() => setOpen((o) => !o)}
+        className="inline-flex items-center gap-2 text-[10px] font-black uppercase tracking-wider text-[#1A1A1A]/70 hover:text-[#FF5A5F]"
+      >
+        <ShieldAlert className="h-3.5 w-3.5" />
+        {open ? "Hide risk detail" : "Show risk detail"}
+        <ChevronDown className={`h-3 w-3 transition-transform ${open ? "rotate-180" : ""}`} />
+      </button>
+
+      <AnimatePresence initial={false}>
+        {open && (
+          <motion.div
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.2 }}
+            className="overflow-hidden"
+          >
+            <div className="mt-2 rounded-lg border-[3px] border-black bg-[#FFFDF7] p-3 space-y-3">
+              {loading && (
+                <div className="h-24 rounded-md border-[3px] border-black bg-white animate-pulse" />
+              )}
+              {error && (
+                <div className="text-xs font-bold text-[#FF5A5F]">Failed to load risk: {error}</div>
+              )}
+              {data && (
+                <>
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <RiskBadge score={data.score} flagCount={data.flags.length} />
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#1A1A1A]/60">
+                      Score points: {data.points}
+                    </span>
+                    <span className="text-[10px] font-black uppercase tracking-wider text-[#1A1A1A]/60">
+                      Account age: {Math.max(1, Math.round(data.accountAgeHours))}h
+                    </span>
+                  </div>
+
+                  {data.flags.length > 0 ? (
+                    <ul className="space-y-1.5">
+                      {data.flags.map((f) => (
+                        <li
+                          key={f.code}
+                          className={`flex items-start gap-2 rounded-md border-[3px] border-black px-2.5 py-1.5 text-xs font-bold ${
+                            f.severity === "high"
+                              ? "bg-[#FF5A5F]/15"
+                              : f.severity === "medium"
+                                ? "bg-[#FFD166]/30"
+                                : "bg-white"
+                          }`}
+                        >
+                          <ShieldAlert className="h-3.5 w-3.5 shrink-0 mt-0.5" />
+                          <div className="flex-1 min-w-0">
+                            <div className="text-[#1A1A1A]">{f.label}</div>
+                            {f.detail && (
+                              <div className="font-mono text-[10px] text-[#1A1A1A]/60 mt-0.5 break-all">
+                                {f.detail}
+                              </div>
+                            )}
+                          </div>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : (
+                    <div className="rounded-md border-[3px] border-dashed border-[#00D1B2] bg-[#00D1B2]/10 px-2.5 py-1.5 text-xs font-bold text-[#1A1A1A]/70">
+                      No risk flags raised.
+                    </div>
+                  )}
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                    <RiskKv icon={Globe} label="Withdraw IP" value={data.ip || "—"} mono />
+                    <RiskKv icon={Globe} label="Login IP" value={data.lastLoginIp || "—"} mono />
+                    <RiskKv icon={Globe} label="Reg IP" value={data.registrationIp || "—"} mono />
+                    <RiskKv
+                      icon={Monitor}
+                      label="User Agent"
+                      value={data.userAgent || "—"}
+                      mono
+                    />
+                  </div>
+
+                  <div className="grid grid-cols-2 gap-2 text-xs">
+                    <RiskKv
+                      label="Earnings 24h"
+                      value={`$${data.earningsLast24h.toFixed(2)}`}
+                    />
+                    <RiskKv label="Earnings 7d" value={`$${data.earningsLast7d.toFixed(2)}`} />
+                  </div>
+
+                  {data.payoutAccountChanged && (
+                    <div className="rounded-md border-[3px] border-black bg-[#FF5A5F]/15 px-2.5 py-1.5 text-xs font-bold">
+                      <div className="text-[10px] font-black uppercase tracking-wider text-[#1A1A1A]/60">
+                        Previous payout
+                      </div>
+                      <div className="font-mono break-all">{data.previousPayoutAccount}</div>
+                    </div>
+                  )}
+
+                  {data.matchingAccounts.length > 0 && (
+                    <div>
+                      <div className="text-[10px] font-black uppercase tracking-wider text-[#1A1A1A]/60 mb-1">
+                        Other accounts on the same IP ({data.matchingAccounts.length})
+                      </div>
+                      <ul className="space-y-1">
+                        {data.matchingAccounts.map((m) => (
+                          <li
+                            key={m.userId}
+                            className="rounded-md border-[3px] border-black bg-white px-2 py-1 text-xs font-bold flex items-center justify-between gap-2"
+                          >
+                            <div className="min-w-0 flex-1 truncate">
+                              <span className="text-[#1A1A1A]">{m.username}</span>
+                              <span className="text-[#1A1A1A]/60 font-semibold ml-2">
+                                ID {m.userId} · {m.email}
+                              </span>
+                            </div>
+                            <div className="flex gap-1 shrink-0">
+                              {m.matchedOn.map((x) => (
+                                <span
+                                  key={x}
+                                  className="px-1.5 py-0.5 rounded border-[2px] border-black bg-[#FFD166] text-[9px] font-black uppercase"
+                                >
+                                  {x.replace("_", " ")}
+                                </span>
+                              ))}
+                            </div>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                  )}
+                </>
+              )}
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </div>
+  );
+}
+
+function RiskKv({
+  icon: Icon,
+  label,
+  value,
+  mono,
+}: {
+  icon?: any;
+  label: string;
+  value: string;
+  mono?: boolean;
+}) {
+  return (
+    <div className="rounded-md border-[3px] border-black bg-white px-2 py-1.5">
+      <div className="text-[9px] font-black uppercase tracking-wider text-[#1A1A1A]/60 inline-flex items-center gap-1">
+        {Icon && <Icon className="h-3 w-3" />}
+        {label}
+      </div>
+      <div className={`text-[#1A1A1A] ${mono ? "font-mono" : "font-bold"} text-xs break-all`}>
+        {value}
       </div>
     </div>
   );

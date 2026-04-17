@@ -31,6 +31,9 @@ export const usersTable = pgTable("users", {
   lastLoginAt: timestamp("last_login_at"),
   emailVerified: boolean("email_verified").notNull().default(false),
   hideFromLiveFeed: boolean("hide_from_live_feed").notNull().default(false),
+  registrationIp: text("registration_ip"),
+  lastLoginIp: text("last_login_ip"),
+  lastLoginUserAgent: text("last_login_user_agent"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });

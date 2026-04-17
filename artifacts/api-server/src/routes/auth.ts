@@ -2,6 +2,7 @@ import { Router } from "express";
 import { db, usersTable, sessionsTable } from "@workspace/db";
 import { eq } from "drizzle-orm";
 import { hashPassword, generateReferralCode, createSession, requireAuth, validateSession } from "../lib/auth.js";
+import { getClientIp, getUserAgent } from "../lib/client-meta.js";
 import crypto from "crypto";
 
 const router = Router();
@@ -39,12 +40,19 @@ router.post("/register", async (req, res) => {
       }
     }
 
+    const ip = getClientIp(req);
+    const ua = getUserAgent(req);
+
     const newUsers = await db.insert(usersTable).values({
       username,
       email,
       passwordHash: hashPassword(password),
       referralCode: generateReferralCode(),
       referredById,
+      registrationIp: ip,
+      lastLoginIp: ip,
+      lastLoginUserAgent: ua,
+      lastLoginAt: new Date(),
     }).returning();
 
     const user = newUsers[0];
@@ -89,7 +97,11 @@ router.post("/login", async (req, res) => {
     }
 
     await db.update(usersTable)
-      .set({ lastLoginAt: new Date() })
+      .set({
+        lastLoginAt: new Date(),
+        lastLoginIp: getClientIp(req),
+        lastLoginUserAgent: getUserAgent(req),
+      })
       .where(eq(usersTable.id, user.id));
 
     const token = await createSession(user.id);

@@ -14,6 +14,8 @@ export const withdrawalsTable = pgTable("withdrawals", {
   status: withdrawalStatusEnum("status").notNull().default("pending"),
   adminNote: text("admin_note"),
   userNote: text("user_note"),
+  requestIp: text("request_ip"),
+  requestUserAgent: text("request_user_agent"),
   createdAt: timestamp("created_at").notNull().defaultNow(),
   updatedAt: timestamp("updated_at").notNull().defaultNow(),
 });
