@@ -276,6 +276,72 @@ export interface ReviewWithdrawalBody {
   adminNote?: string;
 }
 
+export interface WithdrawalGroupUser {
+  userId: number;
+  username: string;
+  withdrawalCount: number;
+  totalCoins: number;
+}
+
+export interface WithdrawalGroup {
+  payoutAccount: string;
+  payoutMethod: string;
+  accountCount: number;
+  withdrawalCount: number;
+  totalCoins: number;
+  totalUsd: number;
+  pendingCount: number;
+  approvedCount: number;
+  rejectedCount: number;
+  latestAt: string;
+  users: WithdrawalGroupUser[];
+}
+
+export interface AccountConversion {
+  id: number;
+  offerwallName: string;
+  offerId?: string | null;
+  coinsAwarded: number;
+  usdValue: number;
+  status: string;
+  startedAt: string;
+  endedAt: string;
+}
+
+export interface AccountWithdrawal {
+  id: number;
+  amount: number;
+  coinAmount: number;
+  payoutMethod: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+  adminNote?: string | null;
+  userNote?: string | null;
+}
+
+export interface WithdrawalAccountUser {
+  userId: number;
+  username: string;
+  email: string;
+  status: string;
+  createdAt: string;
+  totalCoins: number;
+  totalUsd: number;
+  withdrawals: AccountWithdrawal[];
+  conversions: AccountConversion[];
+}
+
+export interface WithdrawalAccountDetail {
+  payoutAccount: string;
+  payoutMethod: string;
+  accountCount: number;
+  withdrawalCount: number;
+  totalCoins: number;
+  totalUsd: number;
+  users: WithdrawalAccountUser[];
+}
+
 export interface WithdrawalListResponse {
   withdrawals: Withdrawal[];
   total: number;
@@ -506,6 +572,14 @@ export type ListWithdrawalsParams = {
 export type ListWithdrawalsAdminParams = {
   page?: number;
   status?: string;
+};
+
+export type ListWithdrawalsAdminGroupedParams = {
+  status?: string;
+};
+
+export type GetWithdrawalAccountDetailParams = {
+  account: string;
 };
 
 export type GetLeaderboardParams = {

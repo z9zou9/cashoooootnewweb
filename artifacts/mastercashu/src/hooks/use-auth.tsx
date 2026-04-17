@@ -1,7 +1,16 @@
 import { createContext, useContext, useEffect, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { User } from "@workspace/api-client-react/src/generated/api.schemas";
+import { setAuthTokenGetter } from "@workspace/api-client-react";
 import { useLocation } from "wouter";
+
+// Wire the API client to read the bearer token from localStorage on every request.
+// Registered at module load so requests fired before the AuthProvider mounts
+// (e.g. during initial route render) still include the token.
+setAuthTokenGetter(() => {
+  if (typeof window === "undefined") return null;
+  return window.localStorage.getItem("mastercashu_token");
+});
 
 interface AuthContextType {
   user: User | null;

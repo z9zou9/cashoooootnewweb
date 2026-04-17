@@ -32,11 +32,13 @@ import type {
   GetLeaderboardParams,
   GetRevenueChartParams,
   GetUserGrowthChartParams,
+  GetWithdrawalAccountDetailParams,
   HealthStatus,
   LeaderboardEntry,
   ListConversionsParams,
   ListTransactionsParams,
   ListUsersParams,
+  ListWithdrawalsAdminGroupedParams,
   ListWithdrawalsAdminParams,
   ListWithdrawalsParams,
   LoginBody,
@@ -60,6 +62,8 @@ import type {
   UserListResponse,
   Wallet,
   Withdrawal,
+  WithdrawalAccountDetail,
+  WithdrawalGroup,
   WithdrawalListResponse,
 } from "./api.schemas";
 
@@ -1651,6 +1655,224 @@ export function useListWithdrawalsAdmin<
   },
 ): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
   const queryOptions = getListWithdrawalsAdminQueryOptions(params, options);
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary List withdrawals grouped by payout account (admin)
+ */
+export const getListWithdrawalsAdminGroupedUrl = (
+  params?: ListWithdrawalsAdminGroupedParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/withdrawals/admin/grouped?${stringifiedParams}`
+    : `/api/withdrawals/admin/grouped`;
+};
+
+export const listWithdrawalsAdminGrouped = async (
+  params?: ListWithdrawalsAdminGroupedParams,
+  options?: RequestInit,
+): Promise<WithdrawalGroup[]> => {
+  return customFetch<WithdrawalGroup[]>(
+    getListWithdrawalsAdminGroupedUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getListWithdrawalsAdminGroupedQueryKey = (
+  params?: ListWithdrawalsAdminGroupedParams,
+) => {
+  return [
+    `/api/withdrawals/admin/grouped`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getListWithdrawalsAdminGroupedQueryOptions = <
+  TData = Awaited<ReturnType<typeof listWithdrawalsAdminGrouped>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListWithdrawalsAdminGroupedParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listWithdrawalsAdminGrouped>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getListWithdrawalsAdminGroupedQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listWithdrawalsAdminGrouped>>
+  > = ({ signal }) =>
+    listWithdrawalsAdminGrouped(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listWithdrawalsAdminGrouped>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type ListWithdrawalsAdminGroupedQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listWithdrawalsAdminGrouped>>
+>;
+export type ListWithdrawalsAdminGroupedQueryError = ErrorType<unknown>;
+
+/**
+ * @summary List withdrawals grouped by payout account (admin)
+ */
+
+export function useListWithdrawalsAdminGrouped<
+  TData = Awaited<ReturnType<typeof listWithdrawalsAdminGrouped>>,
+  TError = ErrorType<unknown>,
+>(
+  params?: ListWithdrawalsAdminGroupedParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof listWithdrawalsAdminGrouped>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getListWithdrawalsAdminGroupedQueryOptions(
+    params,
+    options,
+  );
+
+  const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
+    queryKey: QueryKey;
+  };
+
+  return { ...query, queryKey: queryOptions.queryKey };
+}
+
+/**
+ * @summary Get full detail for a payout account (admin)
+ */
+export const getGetWithdrawalAccountDetailUrl = (
+  params: GetWithdrawalAccountDetailParams,
+) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? "null" : value.toString());
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/api/withdrawals/admin/by-account?${stringifiedParams}`
+    : `/api/withdrawals/admin/by-account`;
+};
+
+export const getWithdrawalAccountDetail = async (
+  params: GetWithdrawalAccountDetailParams,
+  options?: RequestInit,
+): Promise<WithdrawalAccountDetail> => {
+  return customFetch<WithdrawalAccountDetail>(
+    getGetWithdrawalAccountDetailUrl(params),
+    {
+      ...options,
+      method: "GET",
+    },
+  );
+};
+
+export const getGetWithdrawalAccountDetailQueryKey = (
+  params?: GetWithdrawalAccountDetailParams,
+) => {
+  return [
+    `/api/withdrawals/admin/by-account`,
+    ...(params ? [params] : []),
+  ] as const;
+};
+
+export const getGetWithdrawalAccountDetailQueryOptions = <
+  TData = Awaited<ReturnType<typeof getWithdrawalAccountDetail>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetWithdrawalAccountDetailParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWithdrawalAccountDetail>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey =
+    queryOptions?.queryKey ?? getGetWithdrawalAccountDetailQueryKey(params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof getWithdrawalAccountDetail>>
+  > = ({ signal }) =>
+    getWithdrawalAccountDetail(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof getWithdrawalAccountDetail>>,
+    TError,
+    TData
+  > & { queryKey: QueryKey };
+};
+
+export type GetWithdrawalAccountDetailQueryResult = NonNullable<
+  Awaited<ReturnType<typeof getWithdrawalAccountDetail>>
+>;
+export type GetWithdrawalAccountDetailQueryError = ErrorType<unknown>;
+
+/**
+ * @summary Get full detail for a payout account (admin)
+ */
+
+export function useGetWithdrawalAccountDetail<
+  TData = Awaited<ReturnType<typeof getWithdrawalAccountDetail>>,
+  TError = ErrorType<unknown>,
+>(
+  params: GetWithdrawalAccountDetailParams,
+  options?: {
+    query?: UseQueryOptions<
+      Awaited<ReturnType<typeof getWithdrawalAccountDetail>>,
+      TError,
+      TData
+    >;
+    request?: SecondParameter<typeof customFetch>;
+  },
+): UseQueryResult<TData, TError> & { queryKey: QueryKey } {
+  const queryOptions = getGetWithdrawalAccountDetailQueryOptions(
+    params,
+    options,
+  );
 
   const query = useQuery(queryOptions) as UseQueryResult<TData, TError> & {
     queryKey: QueryKey;

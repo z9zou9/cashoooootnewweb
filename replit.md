@@ -64,6 +64,13 @@ MasterCashu is a full-stack, production-style reward platform where users earn c
 - Promo code management
 - Notifications system
 
+## Admin Withdrawals — Grouped Wallet Review
+- `/admin/withdrawals` defaults to **Grouped** view: cards group withdrawals by `payoutAccount` (wallet). Multi-account wallets are highlighted yellow with a coral "N Accounts" badge — surfaces multi-accounting fraud at a glance.
+- Click "Review accounts & offers" → opens dialog with all users sharing that wallet, each expandable to show their withdrawals + every offer/conversion they completed (Started/Ended timestamps + duration).
+- Toggle to **Flat** view restores the legacy per-row table.
+- Endpoints: `GET /withdrawals/admin/grouped`, `GET /withdrawals/admin/by-account?account=...` (both require admin). Conversion lookup uses `inArray(userIds)` — DB-side filter, not in-memory.
+- Auth wiring: `setAuthTokenGetter` is registered at module load in `hooks/use-auth.tsx` so every API request automatically includes `Authorization: Bearer <localStorage.mastercashu_token>`.
+
 ## Database Schema
 
 Tables: users, sessions, transactions, offerwalls, withdrawals, referrals, conversions, badges, user_badges, promo_codes, promo_code_usages, notifications

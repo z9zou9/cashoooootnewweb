@@ -419,6 +419,45 @@ paths:
               schema:
                 $ref: "#/components/schemas/WithdrawalListResponse"
 
+  /withdrawals/admin/grouped:
+    get:
+      operationId: listWithdrawalsAdminGrouped
+      tags: [withdrawals]
+      summary: List withdrawals grouped by payout account (admin)
+      parameters:
+        - name: status
+          in: query
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Grouped withdrawals
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WithdrawalGroup"
+
+  /withdrawals/admin/by-account:
+    get:
+      operationId: getWithdrawalAccountDetail
+      tags: [withdrawals]
+      summary: Get full detail for a payout account (admin)
+      parameters:
+        - name: account
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Account detail with users, withdrawals and conversions
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/WithdrawalAccountDetail"
+
   /withdrawals/{id}/review:
     patch:
       operationId: reviewWithdrawal
@@ -1175,6 +1214,160 @@ components:
           type: string
       required:
         - status
+
+    WithdrawalGroupUser:
+      type: object
+      properties:
+        userId:
+          type: integer
+        username:
+          type: string
+        withdrawalCount:
+          type: integer
+        totalCoins:
+          type: number
+      required: [userId, username, withdrawalCount, totalCoins]
+
+    WithdrawalGroup:
+      type: object
+      properties:
+        payoutAccount:
+          type: string
+        payoutMethod:
+          type: string
+        accountCount:
+          type: integer
+        withdrawalCount:
+          type: integer
+        totalCoins:
+          type: number
+        totalUsd:
+          type: number
+        pendingCount:
+          type: integer
+        approvedCount:
+          type: integer
+        rejectedCount:
+          type: integer
+        latestAt:
+          type: string
+          format: date-time
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/WithdrawalGroupUser"
+      required:
+        - payoutAccount
+        - payoutMethod
+        - accountCount
+        - withdrawalCount
+        - totalCoins
+        - totalUsd
+        - pendingCount
+        - approvedCount
+        - rejectedCount
+        - latestAt
+        - users
+
+    AccountConversion:
+      type: object
+      properties:
+        id:
+          type: integer
+        offerwallName:
+          type: string
+        offerId:
+          type: string
+          nullable: true
+        coinsAwarded:
+          type: number
+        usdValue:
+          type: number
+        status:
+          type: string
+        startedAt:
+          type: string
+          format: date-time
+        endedAt:
+          type: string
+          format: date-time
+      required: [id, offerwallName, coinsAwarded, usdValue, status, startedAt, endedAt]
+
+    AccountWithdrawal:
+      type: object
+      properties:
+        id:
+          type: integer
+        amount:
+          type: number
+        coinAmount:
+          type: number
+        payoutMethod:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        updatedAt:
+          type: string
+          format: date-time
+        adminNote:
+          type: string
+          nullable: true
+        userNote:
+          type: string
+          nullable: true
+      required: [id, amount, coinAmount, payoutMethod, status, createdAt, updatedAt]
+
+    WithdrawalAccountUser:
+      type: object
+      properties:
+        userId:
+          type: integer
+        username:
+          type: string
+        email:
+          type: string
+        status:
+          type: string
+        createdAt:
+          type: string
+          format: date-time
+        totalCoins:
+          type: number
+        totalUsd:
+          type: number
+        withdrawals:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccountWithdrawal"
+        conversions:
+          type: array
+          items:
+            $ref: "#/components/schemas/AccountConversion"
+      required: [userId, username, email, status, createdAt, totalCoins, totalUsd, withdrawals, conversions]
+
+    WithdrawalAccountDetail:
+      type: object
+      properties:
+        payoutAccount:
+          type: string
+        payoutMethod:
+          type: string
+        accountCount:
+          type: integer
+        withdrawalCount:
+          type: integer
+        totalCoins:
+          type: number
+        totalUsd:
+          type: number
+        users:
+          type: array
+          items:
+            $ref: "#/components/schemas/WithdrawalAccountUser"
+      required: [payoutAccount, payoutMethod, accountCount, withdrawalCount, totalCoins, totalUsd, users]
 
     WithdrawalListResponse:
       type: object

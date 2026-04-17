@@ -439,6 +439,89 @@ export const ListWithdrawalsAdminResponse = zod.object({
 });
 
 /**
+ * @summary List withdrawals grouped by payout account (admin)
+ */
+export const ListWithdrawalsAdminGroupedQueryParams = zod.object({
+  status: zod.coerce.string().optional(),
+});
+
+export const ListWithdrawalsAdminGroupedResponseItem = zod.object({
+  payoutAccount: zod.string(),
+  payoutMethod: zod.string(),
+  accountCount: zod.number(),
+  withdrawalCount: zod.number(),
+  totalCoins: zod.number(),
+  totalUsd: zod.number(),
+  pendingCount: zod.number(),
+  approvedCount: zod.number(),
+  rejectedCount: zod.number(),
+  latestAt: zod.coerce.date(),
+  users: zod.array(
+    zod.object({
+      userId: zod.number(),
+      username: zod.string(),
+      withdrawalCount: zod.number(),
+      totalCoins: zod.number(),
+    }),
+  ),
+});
+export const ListWithdrawalsAdminGroupedResponse = zod.array(
+  ListWithdrawalsAdminGroupedResponseItem,
+);
+
+/**
+ * @summary Get full detail for a payout account (admin)
+ */
+export const GetWithdrawalAccountDetailQueryParams = zod.object({
+  account: zod.coerce.string(),
+});
+
+export const GetWithdrawalAccountDetailResponse = zod.object({
+  payoutAccount: zod.string(),
+  payoutMethod: zod.string(),
+  accountCount: zod.number(),
+  withdrawalCount: zod.number(),
+  totalCoins: zod.number(),
+  totalUsd: zod.number(),
+  users: zod.array(
+    zod.object({
+      userId: zod.number(),
+      username: zod.string(),
+      email: zod.string(),
+      status: zod.string(),
+      createdAt: zod.coerce.date(),
+      totalCoins: zod.number(),
+      totalUsd: zod.number(),
+      withdrawals: zod.array(
+        zod.object({
+          id: zod.number(),
+          amount: zod.number(),
+          coinAmount: zod.number(),
+          payoutMethod: zod.string(),
+          status: zod.string(),
+          createdAt: zod.coerce.date(),
+          updatedAt: zod.coerce.date(),
+          adminNote: zod.string().nullish(),
+          userNote: zod.string().nullish(),
+        }),
+      ),
+      conversions: zod.array(
+        zod.object({
+          id: zod.number(),
+          offerwallName: zod.string(),
+          offerId: zod.string().nullish(),
+          coinsAwarded: zod.number(),
+          usdValue: zod.number(),
+          status: zod.string(),
+          startedAt: zod.coerce.date(),
+          endedAt: zod.coerce.date(),
+        }),
+      ),
+    }),
+  ),
+});
+
+/**
  * @summary Approve or reject withdrawal (admin)
  */
 export const ReviewWithdrawalParams = zod.object({
