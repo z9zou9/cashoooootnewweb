@@ -1,5 +1,4 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "NwUTE5kLszJFYuNkneYKi"
@@ -108,3 +107,9 @@ id = "VE4ADxiDHiB-w75A_86AL"
 uri = "file://artifacts/mockup-sandbox/public/images/glass-shapes-bg.png"
 type = "image"
 title = "abstract glass shapes"
+
+[[outputs]]
+id = "eOAz-2nfOw7whG1o6viX4"
+uri = "file://.local/exports/brutalist-tactile-prompt.md"
+type = "text"
+title = "Brutalist Tactile — Recreation Prompt"
