@@ -82,7 +82,7 @@ export function SoundPicker() {
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50"
+            className="fixed inset-0 z-50 flex items-start sm:items-center justify-center p-3 sm:p-4 bg-black/50 overflow-y-auto"
             onClick={() => setOpen(false)}
           >
             <motion.div
@@ -93,10 +93,10 @@ export function SoundPicker() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: 30, scale: 0.96 }}
               transition={{ type: "spring", stiffness: 280, damping: 22 }}
-              className="w-full max-w-3xl"
+              className="w-full max-w-3xl my-auto"
               onClick={(e) => e.stopPropagation()}
             >
-              <div className="rounded-3xl border-[4px] border-black bg-[#FFFDF7] shadow-[10px_10px_0_0_rgba(0,0,0,1)] p-7">
+              <div className="rounded-2xl sm:rounded-3xl border-[4px] border-black bg-[#FFFDF7] shadow-[6px_6px_0_0_rgba(0,0,0,1)] sm:shadow-[10px_10px_0_0_rgba(0,0,0,1)] p-4 sm:p-7 max-h-[92vh] overflow-y-auto">
                 <div className="flex items-start justify-between gap-4 mb-5">
                   <div>
                     <h2 className="text-3xl font-black uppercase tracking-tight">
