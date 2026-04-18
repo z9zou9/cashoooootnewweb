@@ -4,6 +4,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Coins, Menu } from "lucide-react";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useState } from "react";
+import { NotificationPermissionPrompt } from "@/components/notify/permission-prompt";
 
 export function PublicLayout({ children }: { children: React.ReactNode }) {
   const { isAuthenticated } = useAuth();
@@ -102,6 +103,7 @@ export function PublicLayout({ children }: { children: React.ReactNode }) {
           <p>&copy; {new Date().getFullYear()} MasterCashu. All rights reserved.</p>
         </div>
       </footer>
+      <NotificationPermissionPrompt />
     </div>
   );
 }
