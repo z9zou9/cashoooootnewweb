@@ -6,13 +6,13 @@ import { requireAuth } from "../lib/auth.js";
 const router = Router();
 
 const STREAK_REWARDS = [
-  { day: 1, coins: 50 },
-  { day: 2, coins: 75 },
-  { day: 3, coins: 100 },
-  { day: 4, coins: 125 },
-  { day: 5, coins: 150 },
-  { day: 6, coins: 200 },
-  { day: 7, coins: 350 },
+  { day: 1, coins: 5 },
+  { day: 2, coins: 10 },
+  { day: 3, coins: 20 },
+  { day: 4, coins: 20 },
+  { day: 5, coins: 20 },
+  { day: 6, coins: 20 },
+  { day: 7, coins: 20 },
 ];
 
 // GET /gamification/streak
