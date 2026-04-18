@@ -1,7 +1,8 @@
 import { Router } from "express";
 import { db, usersTable, transactionsTable, withdrawalsTable, conversionsTable, offerwallsTable, notificationsTable, promoCodesTable, promoCodeUsagesTable } from "@workspace/db";
-import { eq, desc, count, gte } from "drizzle-orm";
+import { eq, desc, count, gte, sql } from "drizzle-orm";
 import { requireAdmin, requireAuth } from "../lib/auth.js";
+import { notifyConversionApproved, notifyUser, notifyAll } from "../lib/notify.js";
 
 const router = Router();
 
@@ -166,50 +167,250 @@ router.get("/conversions", requireAdmin, async (req, res) => {
 });
 
 // POST /admin/notifications
+// Fail-closed targeting: caller MUST set exactly one of:
+//   - targetAll: true                 → personal copy to every user
+//   - targetUserIds: [int, ...]        → personal copy to listed users
+//   - targetGlobal: true              → single row visible to everyone
 router.post("/notifications", requireAdmin, async (req, res) => {
   try {
-    const { title, message, type, targetAll, targetUserIds } = req.body;
+    const { title, message, type, targetAll, targetUserIds, targetGlobal } =
+      req.body ?? {};
 
-    if (!title || !message) {
-      res.status(400).json({ error: "Missing title or message" });
+    const t = typeof title === "string" ? title.trim() : "";
+    const m = typeof message === "string" ? message.trim() : "";
+    if (!t || !m) {
+      res.status(400).json({ error: "Title and message are required" });
+      return;
+    }
+    if (t.length > 200 || m.length > 2000) {
+      res.status(400).json({ error: "Title or message too long" });
+      return;
+    }
+    const allowedTypes = new Set(["info", "success", "warning", "announcement"]);
+    const normalizedType = (typeof type === "string" && allowedTypes.has(type)
+      ? type
+      : "info") as "info" | "success" | "warning" | "announcement";
+
+    const wantAll = targetAll === true;
+    const wantGlobal = targetGlobal === true;
+    const hasUserIdsField = targetUserIds !== undefined;
+    const wantUsers = hasUserIdsField;
+
+    const targetingFlags = [wantAll, wantGlobal, wantUsers].filter(Boolean).length;
+    if (targetingFlags === 0) {
+      res.status(400).json({
+        error:
+          "Specify exactly one of targetAll, targetGlobal, or targetUserIds",
+      });
+      return;
+    }
+    if (targetingFlags > 1) {
+      res.status(400).json({
+        error:
+          "Only one of targetAll, targetGlobal, or targetUserIds may be set",
+      });
       return;
     }
 
-    if (targetAll) {
+    let recipientCount = 0;
+
+    if (wantAll) {
       const users = await db.select({ id: usersTable.id }).from(usersTable);
-      for (const u of users) {
-        await db.insert(notificationsTable).values({
-          userId: u.id,
-          title,
-          message,
-          type: type || "info",
-        });
+      if (users.length > 0) {
+        await db.insert(notificationsTable).values(
+          users.map((u) => ({
+            userId: u.id,
+            title: t,
+            message: m,
+            type: normalizedType,
+          })),
+        );
       }
-    } else if (targetUserIds?.length) {
-      for (const userId of targetUserIds) {
-        await db.insert(notificationsTable).values({
+      recipientCount = users.length;
+    } else if (wantUsers) {
+      if (!Array.isArray(targetUserIds) || targetUserIds.length === 0) {
+        res.status(400).json({ error: "targetUserIds must be a non-empty array" });
+        return;
+      }
+      const ids: number[] = [];
+      for (const v of targetUserIds) {
+        if (typeof v !== "number" || !Number.isInteger(v) || v <= 0) {
+          res
+            .status(400)
+            .json({ error: "targetUserIds must contain positive integers only" });
+          return;
+        }
+        ids.push(v);
+      }
+      await db.insert(notificationsTable).values(
+        ids.map((userId) => ({
           userId,
-          title,
-          message,
-          type: type || "info",
-        });
-      }
+          title: t,
+          message: m,
+          type: normalizedType,
+        })),
+      );
+      recipientCount = ids.length;
     } else {
-      // Global notification
-      await db.insert(notificationsTable).values({
-        userId: null,
-        title,
-        message,
-        type: type || "info",
-      });
+      // Explicit global broadcast (single row, userId=null)
+      await notifyAll(t, m, normalizedType);
+      recipientCount = -1;
     }
 
-    res.status(201).json({ success: true, message: "Notification sent" });
+    res
+      .status(201)
+      .json({ success: true, message: "Notification sent", recipientCount });
   } catch (err) {
     req.log.error(err);
     res.status(500).json({ error: "Internal server error" });
   }
 });
+
+// POST /admin/conversions — admin records a conversion for a user
+// Credits the user's wallet, logs an "earn" transaction, and fires an
+// auto-notification to the user.
+router.post("/conversions", requireAdmin, async (req, res) => {
+  try {
+    const { userId, offerwallId, coinsAwarded, usdValue, offerId } = req.body ?? {};
+
+    const uid = Number(userId);
+    const owid = Number(offerwallId);
+    const coins = Number(coinsAwarded);
+    const usd = Number(usdValue);
+
+    if (!Number.isInteger(uid) || uid <= 0) {
+      res.status(400).json({ error: "Invalid userId" });
+      return;
+    }
+    if (!Number.isInteger(owid) || owid <= 0) {
+      res.status(400).json({ error: "Invalid offerwallId" });
+      return;
+    }
+    if (!Number.isFinite(coins) || coins <= 0) {
+      res.status(400).json({ error: "coinsAwarded must be a positive number" });
+      return;
+    }
+    if (!Number.isFinite(usd) || usd < 0) {
+      res.status(400).json({ error: "usdValue must be a non-negative number" });
+      return;
+    }
+
+    const [user] = await db
+      .select({ id: usersTable.id, username: usersTable.username })
+      .from(usersTable)
+      .where(eq(usersTable.id, uid))
+      .limit(1);
+    if (!user) {
+      res.status(404).json({ error: "User not found" });
+      return;
+    }
+
+    const [offerwall] = await db
+      .select({ id: offerwallsTable.id, name: offerwallsTable.name })
+      .from(offerwallsTable)
+      .where(eq(offerwallsTable.id, owid))
+      .limit(1);
+    if (!offerwall) {
+      res.status(404).json({ error: "Offerwall not found" });
+      return;
+    }
+
+    const coinsStr = coins.toFixed(4);
+    const usdStr = usd.toFixed(6);
+    const offerIdStr =
+      typeof offerId === "string" && offerId.length > 0 ? offerId.slice(0, 200) : null;
+
+    // Wrap the financial writes (conversion + wallet credit + transaction) in
+    // a single DB transaction so a partial failure cannot leave money credited
+    // without a matching conversion row, or vice-versa.
+    const conv = await db.transaction(async (tx) => {
+      const [inserted] = await tx
+        .insert(conversionsTable)
+        .values({
+          userId: uid,
+          offerwallId: owid,
+          offerId: offerIdStr,
+          coinsAwarded: coinsStr,
+          usdValue: usdStr,
+          status: "approved",
+        })
+        .returning();
+
+      await tx
+        .update(usersTable)
+        .set({
+          coinBalance: sql`${usersTable.coinBalance} + ${coinsStr}`,
+          usdBalance: sql`${usersTable.usdBalance} + ${usdStr}`,
+          updatedAt: new Date(),
+        })
+        .where(eq(usersTable.id, uid));
+
+      await tx.insert(transactionsTable).values({
+        userId: uid,
+        type: "earn",
+        amount: usdStr,
+        coinAmount: coinsStr,
+        description: `Offer completed: ${offerwall.name}`,
+        status: "completed",
+        source: offerwall.name,
+        offerwallId: owid,
+      });
+
+      return inserted;
+    });
+
+    // Notification is best-effort: a failed insert here must NOT roll back the
+    // financial credit (which would risk double-crediting on retry).
+    try {
+      await notifyConversionApproved(uid, offerwall.name, coins);
+    } catch (notifyErr) {
+      req.log.error(
+        { err: notifyErr, conversionId: conv?.id, userId: uid },
+        "Failed to send conversion notification (financial writes already committed)",
+      );
+    }
+
+    res.status(201).json({ success: true, conversion: conv });
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// GET /admin/users/search?q=&limit=
+// Lightweight user search for the notifications composer.
+router.get("/users/search", requireAdmin, async (req, res) => {
+  try {
+    const q = typeof req.query.q === "string" ? req.query.q.trim() : "";
+    const limitRaw = Number(req.query.limit ?? 20);
+    const limit = Number.isFinite(limitRaw)
+      ? Math.min(50, Math.max(1, Math.floor(limitRaw)))
+      : 20;
+
+    const rows = await db
+      .select({
+        id: usersTable.id,
+        username: usersTable.username,
+        email: usersTable.email,
+      })
+      .from(usersTable)
+      .where(
+        q.length > 0
+          ? sql`(${usersTable.username} ILIKE ${"%" + q + "%"} OR ${usersTable.email} ILIKE ${"%" + q + "%"})`
+          : sql`true`,
+      )
+      .orderBy(desc(usersTable.createdAt))
+      .limit(limit);
+
+    res.json({ users: rows });
+  } catch (err) {
+    req.log.error(err);
+    res.status(500).json({ error: "Internal server error" });
+  }
+});
+
+// Suppress unused-import lint while keeping import grouped logically
+void notifyUser;
 
 // GET /admin/promo-codes
 router.get("/promo-codes", requireAdmin, async (req, res) => {

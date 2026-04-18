@@ -46,6 +46,7 @@ const adminLinks: NavLink[] = [
   { href: "/admin/conversions", label: "Conversions", icon: Activity, color: "coral" },
   { href: "/admin/live-offers", label: "Live Offers", icon: Radio, color: "coral" },
   { href: "/admin/promo-codes", label: "Promo Codes", icon: Gift, color: "mint" },
+  { href: "/admin/notifications", label: "Notifications", icon: Bell, color: "yellow" },
 ];
 
 const popBg: Record<PopColor, string> = {
